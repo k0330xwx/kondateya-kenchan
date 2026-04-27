@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>献立屋けんちゃん</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@300;400;500;700&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* ===== Design tokens ===== */
+  :root {
+    --bg: #FBF7EF;            /* よりクリーム寄り */
+    --bg-card: #FFFFFF;
+    --bg-soft: #F4EDDF;
+    --bg-warm: #FFF5E5;
+    --ink: #3D3025;           /* 茶色がかった墨色 */
+    --ink-mid: #75665A;
+    --ink-soft: #B5A797;
+    --line: #E8DCC8;
+    --line-soft: #F2EADC;
+    --accent: #C97B4B;        /* テラコッタ寄りに */
+    --accent-soft: #E5BD96;
+    --accent-bg: #FCEBD5;
+    --warn: #C45F3F;
+    --ok: #6B8C5A;
+
+    --font-sans: 'Noto Sans JP', system-ui, sans-serif;
+    --font-serif: 'Noto Serif JP', serif;
+    --font-hand: 'Klee One', 'Noto Serif JP', serif;
+
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 40px;
+    --space-2xl: 64px;
+
+    --radius-sm: 6px;
+    --radius: 10px;
+  }
+
+  /* ===== Reset ===== */
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, h3, h4, p, ul, ol, li, figure, blockquote { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  button { font-family: inherit; cursor: pointer; }
+  input, button, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+  /* ===== Base ===== */
+  html { font-size: 16px; }
+  body {
+    font-family: var(--font-sans);
+    font-weight: 300;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+  }
+
+  /* ===== Layout ===== */
+  .app {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--space-2xl) var(--space-lg);
+  }
+
+  @media (max-width: 600px) {
+    .app { padding: var(--space-xl) var(--space-md); }
+  }
+
+  /* ===== Header / Brand ===== */
+  .site-header {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: var(--space-lg);
+    margin-bottom: var(--space-xl);
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    position: relative;
+    flex-wrap: wrap;
+  }
+  .brand-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--accent-bg), var(--accent-soft));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-hand);
+    font-weight: 600;
+    font-size: 1.7rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(201, 123, 75, 0.15);
+    animation: gentle-bob 4s ease-in-out infinite;
+  }
+  @keyframes gentle-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+  .brand-text { display: flex; flex-direction: column; gap: 2px; }
+  .site-title {
+    font-family: var(--font-hand);
+    font-weight: 600;
+    font-size: 1.6rem;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .site-subtitle {
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* けんちゃんの吹き出し */
+  .ken-bubble {
+    flex: 1;
+    min-width: 0;
+    margin-left: auto;
+    max-width: 360px;
+    background: var(--bg-warm);
+    border: 1px solid var(--accent-soft);
+    border-radius: 18px;
+    padding: var(--space-sm) var(--space-md);
+    position: relative;
+    font-family: var(--font-hand);
+    color: var(--ink);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+  }
+  .ken-bubble.is-shown {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  /* 吹き出しのしっぽ（左側） */
+  .ken-bubble::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-right: 8px solid var(--accent-soft);
+  }
+  .ken-bubble::after {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-right: 7px solid var(--bg-warm);
+  }
+
+  @media (max-width: 700px) {
+    .ken-bubble {
+      flex-basis: 100%;
+      margin-left: 0;
+      margin-top: var(--space-sm);
+      max-width: 100%;
+    }
+    .ken-bubble::before, .ken-bubble::after {
+      left: 24px;
+      top: -8px;
+      transform: none;
+      border-top: none;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 8px solid var(--accent-soft);
+    }
+    .ken-bubble::after {
+      left: 25px;
+      top: -7px;
+      border-bottom: 7px solid var(--bg-warm);
+    }
+  }
+
+  /* ===== Tabs ===== */
+  .tabs {
+    display: flex;
+    gap: var(--space-xl);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: var(--space-xl);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    background: none;
+    border: none;
+    padding: var(--space-md) 0;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+  .tab:hover { color: var(--ink-mid); }
+  .tab.is-active {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ===== Sections ===== */
+  .section {
+    display: none;
+    animation: fadeIn 0.3s ease-out;
+  }
+  .section.is-active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 1.2rem;
+    letter-spacing: 0.06em;
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--line);
+  }
+  .section-desc {
+    font-size: 0.85rem;
+    color: var(--ink-mid);
+    margin-bottom: var(--space-xl);
+    line-height: 1.8;
+  }
+
+  /* ===== Form ===== */
+  .form-grid {
+    display: grid;
+    gap: var(--space-xl);
+    margin-bottom: var(--space-xl);
+  }
+  .form-group { display: flex; flex-direction: column; gap: var(--space-sm); }
+  .form-group-title {
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: var(--space-xs);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-md);
+    align-items: center;
+    padding: var(--space-md) 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .form-row:last-child { border-bottom: none; }
+  .form-label { font-size: 0.95rem; color: var(--ink); }
+  .form-hint { font-size: 0.75rem; color: var(--ink-soft); margin-top: 2px; }
+  .form-input {
+    width: 120px;
+    padding: var(--space-sm) var(--space-md);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    font-size: 0.95rem;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { outline: none; border-bottom-color: var(--accent); }
+
+  .form-row.has-toggle { grid-template-columns: 1fr auto; }
+  .toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: var(--line);
+    border-radius: 12px;
+    border: none;
+    transition: background 0.2s;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .toggle.is-on { background: var(--accent); }
+  .toggle.is-on::after { transform: translateX(20px); }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: var(--space-sm);
+  }
+  .topic-btn {
+    padding: var(--space-md);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--ink-mid);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+  }
+  .topic-btn:hover { border-color: var(--ink-mid); color: var(--ink); }
+  .topic-btn.is-active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* ===== Buttons ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-xl);
+    background: var(--ink);
+    color: var(--bg);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    transition: opacity 0.2s, transform 0.05s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn:active { transform: translateY(1px); }
+  .btn--ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  .btn--ghost:hover { border-color: var(--ink); opacity: 1; }
+  .btn--accent {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .btn--full { width: 100%; }
+  .btn--small {
+    padding: var(--space-sm) var(--space-md);
+    font-size: 0.8rem;
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    margin-top: var(--space-xl);
+  }
+
+  /* ===== Summary ===== */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    background: var(--bg-warm);
+    border-radius: var(--radius);
+    margin-bottom: var(--space-lg);
+  }
+  .summary-item { display: flex; flex-direction: column; gap: 4px; }
+  .summary-label {
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .summary-value {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .summary-value.is-warn { color: var(--warn); }
+  .summary-value.is-ok { color: var(--ok); }
+  .summary-sub { font-size: 0.75rem; color: var(--ink-soft); }
+
+  /* ===== Calendar (month grid) ===== */
+  .calendar-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+    gap: var(--space-md);
+    flex-wrap: wrap;
+  }
+  .calendar-period {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    color: var(--ink);
+  }
+  .calendar-period .topic-tag {
+    display: inline-block;
+    margin-left: var(--space-sm);
+    padding: 2px 10px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 0.75rem;
+    border-radius: 12px;
+    letter-spacing: 0.05em;
+    font-family: var(--font-sans);
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    background: var(--bg-card);
+  }
+  .cal-weekday {
+    padding: var(--space-sm) var(--space-md);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+    background: var(--bg-soft);
+  }
+  .cal-weekday.is-sun { color: var(--warn); }
+  .cal-weekday.is-sat { color: var(--accent); }
+
+  .cal-day {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    min-height: 130px;
+    padding: var(--space-sm);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: background 0.15s;
+  }
+  .cal-day.is-other-month {
+    background: var(--bg-soft);
+    color: var(--ink-soft);
+  }
+  .cal-day.is-active:hover { background: var(--bg-warm); }
+  .cal-day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .cal-day-num {
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .cal-day.is-other-month .cal-day-num { color: var(--ink-soft); font-weight: 300; }
+  .cal-day-num.is-sun { color: var(--warn); }
+  .cal-day-num.is-sat { color: var(--accent); }
+  .cal-day-cost {
+    font-size: 0.65rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .cal-day-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1;
+  }
+  .cal-menu-item {
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 1px 4px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .cal-menu-item:hover { background: var(--accent-bg); }
+  .cal-menu-item.is-main { color: var(--ink); font-weight: 400; }
+  .cal-menu-item.is-side { color: var(--ink-mid); }
+  .cal-menu-item.is-soup { color: var(--ink-mid); }
+  .cal-day-actions {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .cal-day:hover .cal-day-actions { opacity: 1; }
+  .cal-swap-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    color: var(--ink-mid);
+    padding: 0;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cal-swap-btn:hover { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-soft); }
+
+  /* ===== Empty state ===== */
+  .empty {
+    text-align: center;
+    padding: var(--space-2xl) 0;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+  .empty-icon {
+    font-family: var(--font-hand);
+    font-size: 2rem;
+    color: var(--accent);
+    background: var(--accent-bg);
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-md);
+    box-shadow: 0 2px 8px rgba(201, 123, 75, 0.1);
+  }
+
+  /* ===== Modal ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 42, 38, 0.4);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg);
+  }
+  .modal-overlay.is-open { display: flex; animation: fadeIn 0.2s; }
+  .modal {
+    background: var(--bg-card);
+    width: 100%;
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: var(--space-xl);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  }
+  .modal--wide { max-width: 720px; }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: var(--space-lg);
+    gap: var(--space-md);
+  }
+  .modal-title {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
+  .modal-meta {
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+    margin-top: 4px;
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--ink-soft);
+    line-height: 1;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .modal-close:hover { color: var(--ink); }
+
+  .ingr-list { display: flex; flex-direction: column; }
+  .ingr-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: var(--space-md);
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 0.9rem;
+  }
+  .ingr-row:last-child { border-bottom: none; }
+  .ingr-name { color: var(--ink); }
+  .ingr-qty { color: var(--ink-mid); font-variant-numeric: tabular-nums; }
+  .ingr-price { color: var(--ink-soft); font-variant-numeric: tabular-nums; min-width: 60px; text-align: right; }
+
+  /* swap modal */
+  .swap-list { display: flex; flex-direction: column; gap: 2px; max-height: 50vh; overflow-y: auto; }
+  .swap-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .swap-item:hover {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .swap-name { font-size: 0.9rem; color: var(--ink); }
+  .swap-meta { font-size: 0.7rem; color: var(--ink-soft); margin-top: 2px; }
+  .swap-cost { font-family: var(--font-serif); font-size: 0.95rem; color: var(--ink); white-space: nowrap; }
+
+  /* ===== Filter & lists ===== */
+  .filter-bar {
+    display: flex;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+    flex-wrap: wrap;
+  }
+  .filter-chip {
+    padding: 4px 12px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 0.75rem;
+    color: var(--ink-mid);
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+  }
+  .filter-chip:hover { border-color: var(--ink-mid); }
+  .filter-chip.is-active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .data-table { display: flex; flex-direction: column; }
+  .data-row {
+    display: grid;
+    gap: var(--space-md);
+    padding: var(--space-md) 0;
+    border-bottom: 1px solid var(--line-soft);
+    align-items: center;
+  }
+  .data-row.ingr-grid {
+    grid-template-columns: 100px 1fr 80px 110px 30px;
+  }
+  .data-row.dish-grid {
+    grid-template-columns: 80px 1fr 70px 80px 60px;
+  }
+  .data-row.is-header {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: var(--space-sm);
+  }
+  .data-row.is-header > * {
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .price-input {
+    width: 80px;
+    padding: 4px var(--space-sm);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    text-align: right;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .price-input:focus { outline: none; border-color: var(--accent); }
+
+  .icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--ink-soft);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    transition: all 0.15s;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn:hover { background: var(--bg-soft); color: var(--ink); }
+  .icon-btn.is-danger:hover { background: #FBE5E0; color: var(--warn); }
+
+  /* dish form */
+  .dish-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .dish-form label { font-size: 0.75rem; color: var(--ink-soft); letter-spacing: 0.1em; text-transform: uppercase; }
+  .dish-form input[type="text"], .dish-form input[type="number"], .dish-form select {
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: white;
+    width: 100%;
+  }
+  .dish-form input:focus, .dish-form select:focus { outline: none; border-color: var(--accent); }
+
+  .ingr-edit-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 30px;
+    gap: var(--space-sm);
+    align-items: center;
+    margin-bottom: var(--space-xs);
+  }
+  .step-edit-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 30px;
+    gap: var(--space-sm);
+    align-items: start;
+    margin-bottom: var(--space-sm);
+  }
+  .step-edit-row .step-num {
+    margin-top: 6px;
+  }
+  .step-text-input {
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: white;
+    width: 100%;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .step-text-input:focus { outline: none; border-color: var(--accent); }
+  .tag-checks {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+  }
+  .tag-check {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 0.75rem;
+    color: var(--ink-mid);
+    cursor: pointer;
+    user-select: none;
+  }
+  .tag-check input { display: none; }
+  .tag-check.is-checked {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  /* ===== Dish detail (recipe) ===== */
+  .dish-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    background: var(--bg-warm);
+    border-radius: var(--radius);
+    margin-bottom: var(--space-lg);
+  }
+  .dish-stat { display: flex; flex-direction: column; gap: 2px; }
+  .dish-stat-label {
+    font-size: 0.65rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .dish-stat-value {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .dish-stat-unit {
+    font-size: 0.85rem;
+    color: var(--ink-mid);
+    margin-left: 2px;
+  }
+  .dish-stat-sub {
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+  }
+
+  .dish-section { margin-top: var(--space-lg); }
+  .dish-section:first-child { margin-top: 0; }
+  .dish-section-title {
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: var(--space-sm);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--line);
+    letter-spacing: 0.05em;
+  }
+
+  .step-list { display: flex; flex-direction: column; gap: var(--space-md); padding-top: var(--space-sm); }
+  .step-row {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: var(--space-md);
+    align-items: start;
+  }
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-family: var(--font-serif);
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .step-text {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: fixed;
+    bottom: var(--space-xl);
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+  }
+  .toast.is-shown {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== Print (A4 single page) ===== */
+  @media print {
+    @page {
+      size: A4;
+      margin: 10mm 8mm;
+    }
+    html, body {
+      background: white !important;
+      color: black !important;
+      font-size: 9pt;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .site-header, .tabs, .actions, .calendar-toolbar .btn, #regenBtn, #adjustBtn { display: none !important; }
+    .app { max-width: 100%; padding: 0; }
+    .section:not(.is-active) { display: none !important; }
+
+    .summary {
+      padding: 6px 12px;
+      margin-bottom: 6px;
+      background: white;
+      border: 1px solid #ccc;
+      gap: 8px;
+    }
+    .summary-value { font-size: 0.95rem; }
+    .summary-label { font-size: 0.55rem; letter-spacing: 0.1em; }
+    .summary-sub { font-size: 0.55rem; }
+
+    .calendar-period {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .calendar-period .topic-tag { background: white; border: 1px solid #999; }
+
+    .calendar-grid {
+      border-color: #999;
+    }
+    .cal-weekday {
+      padding: 2px 4px;
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+      background: #F5F5F5 !important;
+      border-color: #999;
+    }
+    .cal-day {
+      min-height: 0;
+      height: calc((297mm - 20mm - 50mm) / 6); /* ≈ 35mm per row, 6 weeks max */
+      padding: 2px 3px;
+      border-color: #BBB;
+      gap: 0;
+    }
+    .cal-day-num { font-size: 0.7rem; }
+    .cal-day-cost { font-size: 0.5rem; }
+    .cal-day-menu { gap: 0; }
+    .cal-menu-item {
+      font-size: 0.55rem;
+      line-height: 1.25;
+      padding: 0;
+    }
+    .cal-day-actions { display: none !important; }
+
+    /* Hide non-calendar tabs in print */
+    [data-section="setup"], [data-section="shopping"], [data-section="ingredients"], [data-section="dishes"] { display: none !important; }
+  }
+
+  /* ===== Mobile ===== */
+  @media (max-width: 768px) {
+    .calendar-grid {
+      font-size: 0.85em;
+    }
+    .cal-day { min-height: 90px; }
+    .cal-menu-item { font-size: 0.65rem; }
+  }
+  @media (max-width: 480px) {
+    .calendar-grid {
+      grid-template-columns: 1fr;
+    }
+    .cal-weekday { display: none; }
+    .cal-day {
+      min-height: auto;
+      padding: var(--space-sm);
+    }
+    .cal-day.is-other-month { display: none; }
+    .cal-day-num::after {
+      content: ' (' attr(data-weekday) ')';
+      font-size: 0.7rem;
+      color: var(--ink-soft);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="site-header">
+    <div class="brand-icon">献</div>
+    <div class="brand-text">
+      <h1 class="site-title">献立屋けんちゃん</h1>
+      <div class="site-subtitle">monthly menu planner</div>
+    </div>
+    <div class="ken-bubble" id="kenBubble">
+      <div class="ken-bubble-text" id="kenBubbleText"></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" data-tab="setup">設定</button>
+    <button class="tab" data-tab="calendar">献立カレンダー</button>
+    <button class="tab" data-tab="shopping">買い物リスト</button>
+    <button class="tab" data-tab="ingredients">食材原価</button>
+    <button class="tab" data-tab="dishes">料理一覧</button>
+  </nav>
+
+  <!-- ===== Setup ===== -->
+  <section class="section is-active" data-section="setup">
+    <h2 class="section-title">設定</h2>
+    <p class="section-desc">予算と家族構成を教えてね。けんちゃんがバッチリ献立を考えるよ！設定はブラウザに保存されるから、次回開いたときもそのまま使えるよ。</p>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <div class="form-group-title">予算</div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">月の食費予算</div>
+            <div class="form-hint">夕食のみの予算（円）</div>
+          </div>
+          <input type="number" class="form-input" id="budget" value="60000" min="0" step="1000">
+        </div>
+        <div class="form-row has-toggle">
+          <div>
+            <div class="form-label">予算オーバーを自動調整</div>
+            <div class="form-hint">月合計が予算を超えたら、安い料理に差し替えます</div>
+          </div>
+          <button class="toggle" id="autoAdjustToggle" aria-label="自動調整"></button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-group-title">家族構成</div>
+        <div class="form-row">
+          <div class="form-label">大人</div>
+          <input type="number" class="form-input" id="adult" value="2" min="0">
+        </div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">中高生</div>
+            <div class="form-hint">大人と同じ量（×1.0）</div>
+          </div>
+          <input type="number" class="form-input" id="teen" value="0" min="0">
+        </div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">小学生</div>
+            <div class="form-hint">大人の0.7人分</div>
+          </div>
+          <input type="number" class="form-input" id="child" value="0" min="0">
+        </div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">未就学児</div>
+            <div class="form-hint">大人の0.5人分</div>
+          </div>
+          <input type="number" class="form-input" id="preschool" value="0" min="0">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-group-title">トピック</div>
+        <p class="form-hint">選んだ方向性の料理が選ばれやすくなります</p>
+        <div class="topic-grid" id="topicGrid">
+          <button class="topic-btn is-active" data-topic="定番">定番</button>
+          <button class="topic-btn" data-topic="健康">健康</button>
+          <button class="topic-btn" data-topic="がっつり">がっつり</button>
+          <button class="topic-btn" data-topic="時短">時短</button>
+          <button class="topic-btn" data-topic="節約">節約</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-group-title">開始日</div>
+        <div class="form-row">
+          <div class="form-label">献立を始める日</div>
+          <input type="date" class="form-input" id="startDate" style="width: 160px;">
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn--accent btn--full" id="generateBtn">けんちゃん、おねがい！</button>
+    </div>
+  </section>
+
+  <!-- ===== Calendar ===== -->
+  <section class="section" data-section="calendar">
+    <h2 class="section-title">献立カレンダー</h2>
+
+    <div id="calendarToolbar" class="calendar-toolbar" style="display: none;">
+      <div class="calendar-period" id="calendarPeriod"></div>
+      <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+        <button class="btn btn--small btn--ghost" id="adjustBtn" style="display: none;">お財布調整</button>
+        <button class="btn btn--small" id="regenBtn">もう一回！</button>
+        <button class="btn btn--small btn--ghost" onclick="window.print()">印刷</button>
+      </div>
+    </div>
+
+    <div class="summary" id="summary" style="display: none;"></div>
+
+    <div id="calendarContainer">
+      <div class="empty">
+        <div class="empty-icon">献</div>
+        けんちゃん、出番待ってます！
+        <div style="font-size: 0.8rem; margin-top: var(--space-sm); color: var(--ink-soft);">「設定」タブから献立を作ってね</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Shopping list ===== -->
+  <section class="section" data-section="shopping">
+    <h2 class="section-title">買い物リスト</h2>
+    <p class="section-desc">献立を作ると、必要な食材を週ごとにリストアップするよ。買い物の時に持ってってね！</p>
+    <div id="shoppingList">
+      <div class="empty">
+        <div class="empty-icon">献</div>
+        献立ができたら、買い物リストも作るよ！
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Ingredients master ===== -->
+  <section class="section" data-section="ingredients">
+    <h2 class="section-title">食材原価</h2>
+    <p class="section-desc">近所のスーパーの値段に書き換えてくれると、けんちゃんもっと正確に計算できるよ！変更したら覚えとくから安心してね。</p>
+
+    <div class="filter-bar" id="ingrFilter"></div>
+
+    <div class="data-table">
+      <div class="data-row ingr-grid is-header">
+        <div>カテゴリ</div>
+        <div>食材名</div>
+        <div>単位</div>
+        <div style="text-align: right;">価格</div>
+        <div></div>
+      </div>
+      <div id="ingrList"></div>
+    </div>
+  </section>
+
+  <!-- ===== Dishes master ===== -->
+  <section class="section" data-section="dishes">
+    <h2 class="section-title">料理一覧</h2>
+    <p class="section-desc">けんちゃんが知ってる料理の一覧だよ。料理名をタップすると食材と作り方が見られるよ。自分の得意料理も追加してね！</p>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); flex-wrap: wrap; gap: var(--space-sm);">
+      <div class="filter-bar" id="dishFilter" style="margin-bottom: 0;"></div>
+      <button class="btn btn--small btn--accent" id="addDishBtn">＋ 料理を追加</button>
+    </div>
+
+    <div class="data-table">
+      <div class="data-row dish-grid is-header">
+        <div>区分</div>
+        <div>料理名</div>
+        <div>時間</div>
+        <div style="text-align: right;">原価</div>
+        <div></div>
+      </div>
+      <div id="dishList"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Modal: dish detail -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-meta" id="modalMeta"></div>
+      </div>
+      <button class="modal-close" id="modalClose" aria-label="閉じる">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Modal: swap dish -->
+<div class="modal-overlay" id="swapModal">
+  <div class="modal modal--wide">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">料理を選ぶ</div>
+        <div class="modal-meta" id="swapMeta"></div>
+      </div>
+      <button class="modal-close" id="swapClose" aria-label="閉じる">×</button>
+    </div>
+    <div class="filter-bar" id="swapFilter"></div>
+    <div class="swap-list" id="swapList"></div>
+  </div>
+</div>
+
+<!-- Modal: dish editor -->
+<div class="modal-overlay" id="dishEditModal">
+  <div class="modal modal--wide">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="dishEditTitle">料理を追加</div>
+      </div>
+      <button class="modal-close" id="dishEditClose" aria-label="閉じる">×</button>
+    </div>
+    <div class="dish-form" id="dishEditForm"></div>
+    <div style="display: flex; gap: var(--space-md); margin-top: var(--space-lg); justify-content: flex-end;">
+      <button class="btn btn--ghost btn--small" id="dishEditCancel">キャンセル</button>
+      <button class="btn btn--accent btn--small" id="dishEditSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"meta":{"version":"1.1","description":"献立表作成ツールのマスターデータ","ingredientCount":203,"dishCount":150,"hasRecipes":true},"ingredients":[{"category":"肉類","name":"鶏もも肉","unit":"g","unitQty":100,"price":130,"note":"一般的な国産"},{"category":"肉類","name":"鶏むね肉","unit":"g","unitQty":100,"price":90,"note":""},{"category":"肉類","name":"鶏ささみ","unit":"g","unitQty":100,"price":110,"note":""},{"category":"肉類","name":"豚こま切れ","unit":"g","unitQty":100,"price":150,"note":""},{"category":"肉類","name":"豚バラ肉","unit":"g","unitQty":100,"price":200,"note":""},{"category":"肉類","name":"豚ロース","unit":"g","unitQty":100,"price":220,"note":""},{"category":"肉類","name":"豚ひき肉","unit":"g","unitQty":100,"price":140,"note":""},{"category":"肉類","name":"牛こま切れ","unit":"g","unitQty":100,"price":280,"note":""},{"category":"肉類","name":"合いびき肉","unit":"g","unitQty":100,"price":180,"note":""},{"category":"肉類","name":"ベーコン","unit":"g","unitQty":100,"price":250,"note":""},{"category":"肉類","name":"ウインナー","unit":"g","unitQty":100,"price":180,"note":""},{"category":"魚介類","name":"鮭切り身","unit":"切","unitQty":1,"price":200,"note":"1切れあたり"},{"category":"魚介類","name":"さば切り身","unit":"切","unitQty":1,"price":150,"note":""},{"category":"魚介類","name":"ぶり切り身","unit":"切","unitQty":1,"price":250,"note":""},{"category":"魚介類","name":"たら切り身","unit":"切","unitQty":1,"price":180,"note":""},{"category":"魚介類","name":"えび","unit":"g","unitQty":100,"price":400,"note":""},{"category":"魚介類","name":"いか","unit":"g","unitQty":100,"price":200,"note":""},{"category":"魚介類","name":"ツナ缶","unit":"缶","unitQty":1,"price":120,"note":"70g缶"},{"category":"魚介類","name":"さば缶","unit":"缶","unitQty":1,"price":200,"note":"190g缶"},{"category":"卵・乳製品","name":"卵","unit":"個","unitQty":1,"price":30,"note":""},{"category":"卵・乳製品","name":"牛乳","unit":"ml","unitQty":100,"price":25,"note":""},{"category":"卵・乳製品","name":"チーズ（ピザ用）","unit":"g","unitQty":100,"price":200,"note":""},{"category":"卵・乳製品","name":"バター","unit":"g","unitQty":10,"price":30,"note":""},{"category":"野菜","name":"玉ねぎ","unit":"個","unitQty":1,"price":50,"note":"中サイズ"},{"category":"野菜","name":"にんじん","unit":"本","unitQty":1,"price":60,"note":"中サイズ"},{"category":"野菜","name":"じゃがいも","unit":"個","unitQty":1,"price":50,"note":"中サイズ"},{"category":"野菜","name":"キャベツ","unit":"玉","unitQty":0.25,"price":80,"note":"1/4玉"},{"category":"野菜","name":"レタス","unit":"玉","unitQty":0.5,"price":100,"note":"1/2玉"},{"category":"野菜","name":"白菜","unit":"玉","unitQty":0.25,"price":100,"note":"1/4玉"},{"category":"野菜","name":"ほうれん草","unit":"束","unitQty":1,"price":150,"note":""},{"category":"野菜","name":"小松菜","unit":"束","unitQty":1,"price":130,"note":""},{"category":"野菜","name":"もやし","unit":"袋","unitQty":1,"price":30,"note":"200g"},{"category":"野菜","name":"ピーマン","unit":"個","unitQty":1,"price":30,"note":""},{"category":"野菜","name":"ナス","unit":"本","unitQty":1,"price":50,"note":""},{"category":"野菜","name":"トマト","unit":"個","unitQty":1,"price":100,"note":"中サイズ"},{"category":"野菜","name":"きゅうり","unit":"本","unitQty":1,"price":50,"note":""},{"category":"野菜","name":"ブロッコリー","unit":"株","unitQty":0.5,"price":100,"note":"1/2株"},{"category":"野菜","name":"長ねぎ","unit":"本","unitQty":1,"price":80,"note":""},{"category":"野菜","name":"にんにく","unit":"片","unitQty":1,"price":20,"note":""},{"category":"野菜","name":"生姜","unit":"g","unitQty":10,"price":15,"note":""},{"category":"野菜","name":"大根","unit":"本","unitQty":0.25,"price":80,"note":"1/4本"},{"category":"野菜","name":"えのき","unit":"袋","unitQty":1,"price":80,"note":""},{"category":"野菜","name":"しめじ","unit":"袋","unitQty":1,"price":100,"note":""},{"category":"野菜","name":"しいたけ","unit":"パック","unitQty":1,"price":150,"note":""},{"category":"主食・乾物","name":"米","unit":"g","unitQty":100,"price":50,"note":"炊く前"},{"category":"主食・乾物","name":"パスタ","unit":"g","unitQty":100,"price":50,"note":""},{"category":"主食・乾物","name":"うどん","unit":"玉","unitQty":1,"price":80,"note":""},{"category":"主食・乾物","name":"中華麺","unit":"玉","unitQty":1,"price":100,"note":""},{"category":"主食・乾物","name":"食パン","unit":"枚","unitQty":1,"price":30,"note":"6枚切り"},{"category":"豆・豆腐","name":"豆腐（絹）","unit":"丁","unitQty":1,"price":80,"note":""},{"category":"豆・豆腐","name":"豆腐（木綿）","unit":"丁","unitQty":1,"price":80,"note":""},{"category":"豆・豆腐","name":"油揚げ","unit":"枚","unitQty":1,"price":30,"note":""},{"category":"豆・豆腐","name":"厚揚げ","unit":"枚","unitQty":1,"price":80,"note":""},{"category":"豆・豆腐","name":"納豆","unit":"パック","unitQty":1,"price":35,"note":""},{"category":"調味料","name":"味噌","unit":"g","unitQty":10,"price":5,"note":""},{"category":"調味料","name":"醤油","unit":"ml","unitQty":10,"price":3,"note":""},{"category":"調味料","name":"みりん","unit":"ml","unitQty":10,"price":5,"note":""},{"category":"調味料","name":"酒","unit":"ml","unitQty":10,"price":4,"note":""},{"category":"調味料","name":"砂糖","unit":"g","unitQty":10,"price":2,"note":""},{"category":"調味料","name":"塩","unit":"g","unitQty":10,"price":1,"note":""},{"category":"調味料","name":"油","unit":"ml","unitQty":10,"price":5,"note":""},{"category":"調味料","name":"ごま油","unit":"ml","unitQty":10,"price":10,"note":""},{"category":"調味料","name":"マヨネーズ","unit":"g","unitQty":10,"price":5,"note":""},{"category":"調味料","name":"ケチャップ","unit":"g","unitQty":10,"price":4,"note":""},{"category":"調味料","name":"ソース","unit":"ml","unitQty":10,"price":4,"note":""},{"category":"調味料","name":"カレールー","unit":"皿","unitQty":1,"price":50,"note":"1皿分"},{"category":"調味料","name":"パン粉","unit":"g","unitQty":10,"price":3,"note":""},{"category":"調味料","name":"小麦粉","unit":"g","unitQty":10,"price":2,"note":""},{"category":"調味料","name":"片栗粉","unit":"g","unitQty":10,"price":3,"note":""},{"category":"調味料","name":"だしの素","unit":"g","unitQty":5,"price":10,"note":""},{"category":"調味料","name":"コンソメ","unit":"個","unitQty":1,"price":20,"note":""},{"category":"調味料","name":"味付けのり","unit":"パック","unitQty":1,"price":30,"note":""},{"category":"調味料","name":"わかめ（乾燥）","unit":"g","unitQty":10,"price":30,"note":""},{"category":"肉類","name":"鶏手羽元","unit":"g","unitQty":100,"price":100,"note":""},{"category":"肉類","name":"鶏手羽先","unit":"g","unitQty":100,"price":110,"note":""},{"category":"肉類","name":"鶏ひき肉","unit":"g","unitQty":100,"price":120,"note":""},{"category":"肉類","name":"鶏レバー","unit":"g","unitQty":100,"price":80,"note":""},{"category":"肉類","name":"豚ヒレ肉","unit":"g","unitQty":100,"price":250,"note":""},{"category":"肉類","name":"豚肩ロース","unit":"g","unitQty":100,"price":180,"note":""},{"category":"肉類","name":"牛ひき肉","unit":"g","unitQty":100,"price":200,"note":""},{"category":"肉類","name":"牛肩ロース","unit":"g","unitQty":100,"price":350,"note":""},{"category":"肉類","name":"ハム","unit":"g","unitQty":100,"price":200,"note":""},{"category":"肉類","name":"ロースハム","unit":"枚","unitQty":1,"price":30,"note":""},{"category":"肉類","name":"生ハム","unit":"g","unitQty":100,"price":400,"note":""},{"category":"肉類","name":"ソーセージ","unit":"本","unitQty":1,"price":60,"note":""},{"category":"肉類","name":"スパム","unit":"缶","unitQty":1,"price":350,"note":""},{"category":"肉類","name":"ラム肉","unit":"g","unitQty":100,"price":400,"note":""},{"category":"魚介類","name":"あじ","unit":"尾","unitQty":1,"price":200,"note":""},{"category":"魚介類","name":"いわし","unit":"尾","unitQty":1,"price":100,"note":""},{"category":"魚介類","name":"さんま","unit":"尾","unitQty":1,"price":150,"note":""},{"category":"魚介類","name":"鯛切り身","unit":"切","unitQty":1,"price":350,"note":""},{"category":"魚介類","name":"マグロ刺身","unit":"g","unitQty":100,"price":400,"note":""},{"category":"魚介類","name":"サーモン刺身","unit":"g","unitQty":100,"price":350,"note":""},{"category":"魚介類","name":"いか刺身","unit":"g","unitQty":100,"price":250,"note":""},{"category":"魚介類","name":"たこ","unit":"g","unitQty":100,"price":350,"note":""},{"category":"魚介類","name":"ほたて","unit":"個","unitQty":1,"price":150,"note":""},{"category":"魚介類","name":"あさり","unit":"g","unitQty":100,"price":200,"note":""},{"category":"魚介類","name":"しじみ","unit":"g","unitQty":100,"price":200,"note":""},{"category":"魚介類","name":"むきえび","unit":"g","unitQty":100,"price":350,"note":""},{"category":"魚介類","name":"むきあさり","unit":"袋","unitQty":1,"price":250,"note":"冷凍"},{"category":"魚介類","name":"冷凍シーフードミックス","unit":"g","unitQty":100,"price":250,"note":""},{"category":"魚介類","name":"ちりめんじゃこ","unit":"g","unitQty":10,"price":50,"note":""},{"category":"魚介類","name":"しらす","unit":"g","unitQty":10,"price":30,"note":""},{"category":"魚介類","name":"かまぼこ","unit":"g","unitQty":100,"price":200,"note":""},{"category":"魚介類","name":"ちくわ","unit":"本","unitQty":1,"price":50,"note":""},{"category":"卵・乳製品","name":"うずらの卵","unit":"個","unitQty":1,"price":20,"note":""},{"category":"卵・乳製品","name":"うずらの卵水煮","unit":"缶","unitQty":1,"price":200,"note":"12個入り"},{"category":"卵・乳製品","name":"生クリーム","unit":"ml","unitQty":100,"price":200,"note":""},{"category":"卵・乳製品","name":"プレーンヨーグルト","unit":"g","unitQty":100,"price":50,"note":""},{"category":"卵・乳製品","name":"クリームチーズ","unit":"g","unitQty":100,"price":350,"note":""},{"category":"卵・乳製品","name":"スライスチーズ","unit":"枚","unitQty":1,"price":30,"note":""},{"category":"卵・乳製品","name":"粉チーズ","unit":"g","unitQty":10,"price":30,"note":""},{"category":"卵・乳製品","name":"モッツァレラチーズ","unit":"g","unitQty":100,"price":400,"note":""},{"category":"卵・乳製品","name":"カマンベールチーズ","unit":"g","unitQty":100,"price":500,"note":""},{"category":"卵・乳製品","name":"マーガリン","unit":"g","unitQty":10,"price":10,"note":""},{"category":"野菜","name":"かぼちゃ","unit":"個","unitQty":0.25,"price":200,"note":"1/4個"},{"category":"野菜","name":"さつまいも","unit":"本","unitQty":1,"price":150,"note":""},{"category":"野菜","name":"里芋","unit":"個","unitQty":1,"price":60,"note":""},{"category":"野菜","name":"長芋","unit":"g","unitQty":100,"price":80,"note":""},{"category":"野菜","name":"ごぼう","unit":"本","unitQty":1,"price":100,"note":""},{"category":"野菜","name":"れんこん","unit":"g","unitQty":100,"price":80,"note":""},{"category":"野菜","name":"アスパラガス","unit":"本","unitQty":1,"price":50,"note":""},{"category":"野菜","name":"いんげん","unit":"g","unitQty":100,"price":100,"note":""},{"category":"野菜","name":"スナップエンドウ","unit":"g","unitQty":100,"price":200,"note":""},{"category":"野菜","name":"オクラ","unit":"本","unitQty":1,"price":30,"note":""},{"category":"野菜","name":"ズッキーニ","unit":"本","unitQty":1,"price":150,"note":""},{"category":"野菜","name":"パプリカ（赤）","unit":"個","unitQty":1,"price":150,"note":""},{"category":"野菜","name":"パプリカ（黄）","unit":"個","unitQty":1,"price":150,"note":""},{"category":"野菜","name":"カリフラワー","unit":"株","unitQty":0.5,"price":150,"note":"1/2株"},{"category":"野菜","name":"春菊","unit":"束","unitQty":1,"price":150,"note":""},{"category":"野菜","name":"水菜","unit":"束","unitQty":1,"price":130,"note":""},{"category":"野菜","name":"青梗菜","unit":"株","unitQty":1,"price":80,"note":""},{"category":"野菜","name":"ニラ","unit":"束","unitQty":1,"price":100,"note":""},{"category":"野菜","name":"玉ねぎ（紫）","unit":"個","unitQty":1,"price":80,"note":""},{"category":"野菜","name":"セロリ","unit":"本","unitQty":1,"price":100,"note":""},{"category":"野菜","name":"カブ","unit":"個","unitQty":1,"price":80,"note":""},{"category":"野菜","name":"ミニトマト","unit":"パック","unitQty":1,"price":200,"note":""},{"category":"野菜","name":"なめこ","unit":"袋","unitQty":1,"price":100,"note":""},{"category":"野菜","name":"まいたけ","unit":"パック","unitQty":1,"price":150,"note":""},{"category":"野菜","name":"エリンギ","unit":"パック","unitQty":1,"price":130,"note":""},{"category":"野菜","name":"マッシュルーム","unit":"パック","unitQty":1,"price":150,"note":""},{"category":"野菜","name":"青ねぎ（小ねぎ）","unit":"束","unitQty":1,"price":100,"note":""},{"category":"野菜","name":"大葉","unit":"枚","unitQty":1,"price":10,"note":""},{"category":"野菜","name":"みょうが","unit":"個","unitQty":1,"price":30,"note":""},{"category":"野菜","name":"カイワレ大根","unit":"パック","unitQty":1,"price":80,"note":""},{"category":"主食・乾物","name":"玄米","unit":"g","unitQty":100,"price":80,"note":""},{"category":"主食・乾物","name":"餅","unit":"個","unitQty":1,"price":40,"note":""},{"category":"主食・乾物","name":"そば（乾麺）","unit":"g","unitQty":100,"price":80,"note":""},{"category":"主食・乾物","name":"そうめん","unit":"g","unitQty":100,"price":70,"note":""},{"category":"主食・乾物","name":"中華麺（生）","unit":"玉","unitQty":1,"price":80,"note":""},{"category":"主食・乾物","name":"焼きそば麺","unit":"玉","unitQty":1,"price":60,"note":""},{"category":"主食・乾物","name":"冷凍うどん","unit":"玉","unitQty":1,"price":50,"note":""},{"category":"主食・乾物","name":"マカロニ","unit":"g","unitQty":100,"price":50,"note":""},{"category":"主食・乾物","name":"ロールパン","unit":"個","unitQty":1,"price":30,"note":""},{"category":"主食・乾物","name":"バゲット","unit":"g","unitQty":100,"price":100,"note":""},{"category":"主食・乾物","name":"春雨","unit":"g","unitQty":10,"price":8,"note":""},{"category":"主食・乾物","name":"餃子の皮","unit":"枚","unitQty":1,"price":5,"note":""},{"category":"豆・豆腐","name":"豆腐（焼き）","unit":"丁","unitQty":1,"price":100,"note":""},{"category":"豆・豆腐","name":"高野豆腐","unit":"個","unitQty":1,"price":30,"note":""},{"category":"豆・豆腐","name":"大豆水煮","unit":"袋","unitQty":1,"price":100,"note":"100g"},{"category":"豆・豆腐","name":"ミックスビーンズ","unit":"袋","unitQty":1,"price":130,"note":""},{"category":"豆・豆腐","name":"枝豆（冷凍）","unit":"g","unitQty":100,"price":80,"note":""},{"category":"豆・豆腐","name":"がんもどき","unit":"個","unitQty":1,"price":50,"note":""},{"category":"調味料","name":"酢","unit":"ml","unitQty":10,"price":3,"note":""},{"category":"調味料","name":"米酢","unit":"ml","unitQty":10,"price":4,"note":""},{"category":"調味料","name":"バルサミコ酢","unit":"ml","unitQty":10,"price":15,"note":""},{"category":"調味料","name":"ポン酢","unit":"ml","unitQty":10,"price":5,"note":""},{"category":"調味料","name":"めんつゆ","unit":"ml","unitQty":10,"price":5,"note":""},{"category":"調味料","name":"白だし","unit":"ml","unitQty":10,"price":8,"note":""},{"category":"調味料","name":"焼肉のタレ","unit":"ml","unitQty":10,"price":8,"note":""},{"category":"調味料","name":"お好みソース","unit":"ml","unitQty":10,"price":5,"note":""},{"category":"調味料","name":"ウスターソース","unit":"ml","unitQty":10,"price":4,"note":""},{"category":"調味料","name":"中濃ソース","unit":"ml","unitQty":10,"price":4,"note":""},{"category":"調味料","name":"オイスターソース","unit":"ml","unitQty":10,"price":8,"note":""},{"category":"調味料","name":"豆板醤","unit":"g","unitQty":10,"price":15,"note":""},{"category":"調味料","name":"コチュジャン","unit":"g","unitQty":10,"price":15,"note":""},{"category":"調味料","name":"甜麺醤","unit":"g","unitQty":10,"price":15,"note":""},{"category":"調味料","name":"鶏ガラスープの素","unit":"g","unitQty":5,"price":8,"note":""},{"category":"調味料","name":"中華だし","unit":"g","unitQty":5,"price":8,"note":""},{"category":"調味料","name":"ほんだし","unit":"g","unitQty":5,"price":10,"note":""},{"category":"調味料","name":"こしょう","unit":"g","unitQty":5,"price":10,"note":""},{"category":"調味料","name":"七味唐辛子","unit":"g","unitQty":5,"price":15,"note":""},{"category":"調味料","name":"一味唐辛子","unit":"g","unitQty":5,"price":15,"note":""},{"category":"調味料","name":"カレー粉","unit":"g","unitQty":5,"price":20,"note":""},{"category":"調味料","name":"ハヤシルー","unit":"皿","unitQty":1,"price":50,"note":"1皿分"},{"category":"調味料","name":"シチュールー","unit":"皿","unitQty":1,"price":50,"note":"1皿分"},{"category":"調味料","name":"はちみつ","unit":"g","unitQty":10,"price":15,"note":""},{"category":"調味料","name":"黒糖","unit":"g","unitQty":10,"price":5,"note":""},{"category":"調味料","name":"みそ（赤）","unit":"g","unitQty":10,"price":6,"note":""},{"category":"調味料","name":"すりごま","unit":"g","unitQty":5,"price":10,"note":""},{"category":"調味料","name":"いりごま","unit":"g","unitQty":5,"price":10,"note":""},{"category":"調味料","name":"オリーブオイル","unit":"ml","unitQty":10,"price":15,"note":""},{"category":"調味料","name":"ドレッシング（和風）","unit":"ml","unitQty":10,"price":8,"note":""},{"category":"加工食品","name":"こんにゃく","unit":"丁","unitQty":1,"price":100,"note":""},{"category":"加工食品","name":"しらたき","unit":"袋","unitQty":1,"price":100,"note":""},{"category":"加工食品","name":"はんぺん","unit":"枚","unitQty":1,"price":100,"note":""},{"category":"加工食品","name":"さつま揚げ","unit":"枚","unitQty":1,"price":80,"note":""},{"category":"加工食品","name":"がんも","unit":"個","unitQty":1,"price":60,"note":""},{"category":"加工食品","name":"キムチ","unit":"g","unitQty":100,"price":200,"note":""},{"category":"加工食品","name":"梅干し","unit":"個","unitQty":1,"price":30,"note":""},{"category":"加工食品","name":"たくあん","unit":"g","unitQty":100,"price":100,"note":""},{"category":"加工食品","name":"ザーサイ","unit":"g","unitQty":50,"price":80,"note":""},{"category":"加工食品","name":"コーン缶","unit":"缶","unitQty":1,"price":150,"note":"190g"}],"dishes":[{"id":1,"category":"主菜","name":"鶏のから揚げ","tags":["定番","がっつり"],"mainCategory":"鶏","cookingTime":30,"ingredients":[{"name":"鶏もも肉","qty":400},{"name":"醤油","qty":30},{"name":"酒","qty":20},{"name":"生姜","qty":10},{"name":"にんにく","qty":1},{"name":"片栗粉","qty":50},{"name":"油","qty":100}],"steps":["鶏もも肉を一口大に切り、醤油・酒・おろし生姜・おろしにんにくに10〜15分漬ける","汁気を軽く切り、片栗粉をまんべんなくまぶす","170℃の油で2〜3分揚げ、一度取り出して2〜3分休ませる","180℃に温度を上げて1〜2分二度揚げし、カラッと仕上げる"]},{"id":2,"category":"主菜","name":"鶏の照り焼き","tags":["定番","時短"],"mainCategory":"鶏","cookingTime":20,"ingredients":[{"name":"鶏もも肉","qty":400},{"name":"醤油","qty":30},{"name":"みりん","qty":30},{"name":"砂糖","qty":10},{"name":"酒","qty":20}],"steps":["鶏もも肉は厚みを均一にし、フォークで皮目に穴を数か所開ける","フライパンに皮目から入れて中火で焼き、焼き色がついたら裏返す","醤油・みりん・酒・砂糖を加え、煮詰めながら鶏に絡める","食べやすく切って盛り付ける"]},{"id":3,"category":"主菜","name":"鶏むね肉のソテー","tags":["健康","節約"],"mainCategory":"鶏","cookingTime":20,"ingredients":[{"name":"鶏むね肉","qty":400},{"name":"塩","qty":5},{"name":"油","qty":20},{"name":"にんにく","qty":1}],"steps":["鶏むね肉は厚みを開いて均一にし、塩をふって5分置く","にんにくを薄くスライスし、油でゆっくり香りを出す","鶏肉を皮目から中火で焼き、両面こんがりと焼き上げる","食べやすく切ってにんにくチップを散らす"]},{"id":4,"category":"主菜","name":"チキン南蛮","tags":["がっつり"],"mainCategory":"鶏","cookingTime":35,"ingredients":[{"name":"鶏もも肉","qty":400},{"name":"卵","qty":1},{"name":"小麦粉","qty":50},{"name":"油","qty":100},{"name":"酢","qty":30},{"name":"砂糖","qty":20},{"name":"醤油","qty":20},{"name":"マヨネーズ","qty":30}],"steps":["鶏もも肉を一口大に切り、塩こしょうして小麦粉、溶き卵をくぐらせる","170℃の油で揚げ、きつね色になったら取り出す","醤油・砂糖・酢を煮立てた甘酢に揚げたて鶏をくぐらせる","ゆで卵を刻んだタルタル風マヨネーズをかけて完成"]},{"id":5,"category":"主菜","name":"豚の生姜焼き","tags":["定番","時短"],"mainCategory":"豚","cookingTime":15,"ingredients":[{"name":"豚ロース","qty":400},{"name":"玉ねぎ","qty":1},{"name":"生姜","qty":20},{"name":"醤油","qty":30},{"name":"みりん","qty":30},{"name":"酒","qty":20}],"steps":["豚ロース肉の筋を切り、薄切り玉ねぎを用意する","醤油・みりん・酒・砂糖・おろし生姜を合わせておく","フライパンで豚肉を焼き、玉ねぎも加えて炒める","合わせ調味料を加えて煮絡める"]},{"id":6,"category":"主菜","name":"豚こまの野菜炒め","tags":["節約","時短"],"mainCategory":"豚","cookingTime":15,"ingredients":[{"name":"豚こま切れ","qty":300},{"name":"キャベツ","qty":0.25},{"name":"にんじん","qty":0.5},{"name":"ピーマン","qty":2},{"name":"もやし","qty":1},{"name":"醤油","qty":20},{"name":"油","qty":20}],"steps":["キャベツ・にんじん・ピーマンを食べやすく切り、もやしを洗っておく","フライパンで豚こまを炒め、色が変わったら硬い野菜から順に加える","全体に火が通ったらもやしを加え、強火で手早く炒める","醤油で味を整え、強火で水分を飛ばして仕上げる"]},{"id":7,"category":"主菜","name":"豚バラ大根","tags":["定番"],"mainCategory":"豚","cookingTime":40,"ingredients":[{"name":"豚バラ肉","qty":300},{"name":"大根","qty":0.5},{"name":"醤油","qty":40},{"name":"みりん","qty":30},{"name":"砂糖","qty":15},{"name":"酒","qty":30},{"name":"生姜","qty":10}],"steps":["大根は2cm幅の半月切り、豚バラは食べやすい長さに切る","鍋に豚バラを炒め、おろし生姜と大根を加えて軽く炒める","水・醤油・みりん・酒・砂糖を加え、落とし蓋をして30分煮る","大根が柔らかくなり、煮汁が半分になるまで煮詰める"]},{"id":8,"category":"主菜","name":"ハンバーグ","tags":["定番","がっつり"],"mainCategory":"ひき肉","cookingTime":40,"ingredients":[{"name":"合いびき肉","qty":400},{"name":"玉ねぎ","qty":1},{"name":"卵","qty":1},{"name":"パン粉","qty":30},{"name":"牛乳","qty":50},{"name":"ケチャップ","qty":50},{"name":"ソース","qty":30},{"name":"油","qty":20}],"steps":["玉ねぎをみじん切りにして炒め、冷ましておく","ひき肉に塩を加えて粘りが出るまで練り、玉ねぎ・卵・パン粉・牛乳を混ぜる","小判型に成形し、中央をくぼませてフライパンで両面焼く","蓋をして弱火で5〜6分蒸し焼きにし、中まで火を通す","ケチャップとソースをフライパンに残った肉汁と合わせてソースを作る"]},{"id":9,"category":"主菜","name":"麻婆豆腐","tags":["がっつり"],"mainCategory":"ひき肉","cookingTime":25,"ingredients":[{"name":"豚ひき肉","qty":200},{"name":"豆腐（絹）","qty":1},{"name":"長ねぎ","qty":0.5},{"name":"にんにく","qty":1},{"name":"生姜","qty":10},{"name":"味噌","qty":30},{"name":"醤油","qty":15},{"name":"片栗粉","qty":10},{"name":"ごま油","qty":10}],"steps":["豆腐は2cm角に切り、軽く下ゆでしておく","ごま油でひき肉、刻んだにんにく・生姜・長ねぎを炒める","味噌・醤油・水を加え、豆腐を入れて煮立てる","水溶き片栗粉でとろみをつけ、最後にごま油を回しかける"]},{"id":10,"category":"主菜","name":"餃子","tags":["がっつり"],"mainCategory":"ひき肉","cookingTime":50,"ingredients":[{"name":"豚ひき肉","qty":200},{"name":"キャベツ","qty":0.25},{"name":"長ねぎ","qty":0.5},{"name":"にんにく","qty":1},{"name":"生姜","qty":10},{"name":"醤油","qty":15},{"name":"ごま油","qty":10},{"name":"小麦粉","qty":100}],"steps":["豚ひき肉に刻みキャベツ・長ねぎ・にんにく・生姜・醤油・ごま油を加えて練る","餃子の皮にあんを乗せ、ひだを作りながら包む","フライパンに油を引いて並べ、焼き色がつくまで焼く","水を加えて蓋をし、強火で蒸し焼きにする","水分が飛んだら蓋を取り、ごま油を回しかけてカリッと仕上げる"]},{"id":11,"category":"主菜","name":"肉じゃが","tags":["定番","健康"],"mainCategory":"豚","cookingTime":35,"ingredients":[{"name":"豚こま切れ","qty":200},{"name":"じゃがいも","qty":3},{"name":"にんじん","qty":1},{"name":"玉ねぎ","qty":1},{"name":"醤油","qty":40},{"name":"みりん","qty":30},{"name":"砂糖","qty":15},{"name":"だしの素","qty":10}],"steps":["じゃがいも・にんじん・玉ねぎを大きめに切る","鍋に油を熱し、豚こまを炒めてから野菜を加えて軽く炒める","だし汁・醤油・みりん・砂糖を加え、落とし蓋をして15〜20分煮る","汁気が1/3になるまで煮含めて完成"]},{"id":12,"category":"主菜","name":"カレーライス","tags":["定番","がっつり"],"mainCategory":"豚","cookingTime":40,"ingredients":[{"name":"豚こま切れ","qty":300},{"name":"玉ねぎ","qty":2},{"name":"にんじん","qty":1},{"name":"じゃがいも","qty":2},{"name":"カレールー","qty":4},{"name":"油","qty":20}],"steps":["豚こま・玉ねぎ・にんじん・じゃがいもを食べやすい大きさに切る","油で肉を炒め、玉ねぎがしんなりするまで炒める","にんじん・じゃがいもを加え、水を入れて煮込む","野菜が柔らかくなったら火を止めてカレールーを溶かし、再び弱火で煮込む","ご飯と一緒に盛り付ける"]},{"id":13,"category":"主菜","name":"すき焼き風煮","tags":["がっつり"],"mainCategory":"牛","cookingTime":25,"ingredients":[{"name":"牛こま切れ","qty":300},{"name":"玉ねぎ","qty":1},{"name":"長ねぎ","qty":1},{"name":"しいたけ","qty":1},{"name":"豆腐（木綿）","qty":1},{"name":"醤油","qty":50},{"name":"みりん","qty":50},{"name":"砂糖","qty":20},{"name":"酒","qty":30}],"steps":["玉ねぎ・長ねぎは斜め切り、しいたけは飾り切り、豆腐は食べやすく切る","鍋に砂糖・醤油・みりん・酒を煮立てる","牛肉、長ねぎ、玉ねぎ、しいたけ、豆腐を加えて煮る","具材に味が染みたら完成"]},{"id":14,"category":"主菜","name":"回鍋肉","tags":["がっつり","時短"],"mainCategory":"豚","cookingTime":20,"ingredients":[{"name":"豚バラ肉","qty":250},{"name":"キャベツ","qty":0.25},{"name":"ピーマン","qty":2},{"name":"長ねぎ","qty":0.5},{"name":"味噌","qty":30},{"name":"醤油","qty":15},{"name":"砂糖","qty":10},{"name":"にんにく","qty":1}],"steps":["キャベツはざく切り、ピーマン・長ねぎは食べやすく切る","豚バラ肉をフライパンで炒め、脂が出たら野菜を加える","味噌・醤油・砂糖・刻みにんにくを合わせた調味料を加える","強火で手早く炒め合わせる"]},{"id":15,"category":"主菜","name":"鮭の塩焼き","tags":["健康","時短"],"mainCategory":"魚","cookingTime":15,"ingredients":[{"name":"鮭切り身","qty":4},{"name":"塩","qty":5}],"steps":["鮭の切り身に塩を振り、5〜10分置いて出てきた水分を拭き取る","グリルまたはフライパンで皮目から焼く","裏返してさらに焼き、中まで火を通す"]},{"id":16,"category":"主菜","name":"鮭のムニエル","tags":["健康"],"mainCategory":"魚","cookingTime":20,"ingredients":[{"name":"鮭切り身","qty":4},{"name":"小麦粉","qty":30},{"name":"バター","qty":20},{"name":"塩","qty":5},{"name":"レモン","qty":0.5}],"steps":["鮭に塩こしょうし、小麦粉を薄くまぶす","バターを溶かしたフライパンで皮目から中火で焼く","ひっくり返して反対側も焼き色をつける","レモンを添えて盛り付ける"]},{"id":17,"category":"主菜","name":"さばの味噌煮","tags":["定番","健康"],"mainCategory":"魚","cookingTime":30,"ingredients":[{"name":"さば切り身","qty":4},{"name":"味噌","qty":40},{"name":"みりん","qty":30},{"name":"砂糖","qty":15},{"name":"酒","qty":30},{"name":"生姜","qty":15}],"steps":["さばの切り身に熱湯を回しかけて霜降りにする","鍋に水・酒・みりん・砂糖・しょうが薄切りを煮立てる","さばを並べ入れ、落とし蓋をして10分ほど煮る","味噌を煮汁で溶いて加え、さらに5分ほど煮絡める"]},{"id":18,"category":"主菜","name":"ぶりの照り焼き","tags":["健康"],"mainCategory":"魚","cookingTime":20,"ingredients":[{"name":"ぶり切り身","qty":4},{"name":"醤油","qty":30},{"name":"みりん","qty":30},{"name":"砂糖","qty":10},{"name":"酒","qty":20}],"steps":["ぶりに塩を振って10分置き、出てきた水分を拭き取る","フライパンに油を熱し、両面に焼き色をつける","醤油・みりん・酒・砂糖を加え、スプーンでタレをかけながら煮絡める"]},{"id":19,"category":"主菜","name":"たらのちり鍋風","tags":["健康"],"mainCategory":"魚","cookingTime":30,"ingredients":[{"name":"たら切り身","qty":4},{"name":"白菜","qty":0.25},{"name":"長ねぎ","qty":1},{"name":"豆腐（木綿）","qty":1},{"name":"しめじ","qty":1},{"name":"だしの素","qty":15}],"steps":["たらは食べやすく切り、塩を振って10分置く","白菜・長ねぎ・しいたけ・豆腐を食べやすく切る","鍋にだし汁を煮立て、野菜から順に加えて煮る","たらと豆腐を加え、火が通ったらポン酢でいただく"]},{"id":20,"category":"主菜","name":"えびチリ","tags":["がっつり"],"mainCategory":"魚介","cookingTime":25,"ingredients":[{"name":"えび","qty":300},{"name":"長ねぎ","qty":0.5},{"name":"にんにく","qty":1},{"name":"生姜","qty":10},{"name":"ケチャップ","qty":50},{"name":"砂糖","qty":15},{"name":"片栗粉","qty":15},{"name":"油","qty":30}],"steps":["えびは背わたを取り、片栗粉と塩で揉んで洗い、水気を拭く","えびに片栗粉をまぶし、油で軽く揚げる","にんにく・生姜・長ねぎを炒め、ケチャップ・砂糖・水を加える","えびを戻し入れて煮絡め、水溶き片栗粉でとろみをつける"]},{"id":21,"category":"主菜","name":"ツナと野菜のパスタ","tags":["時短","節約"],"mainCategory":"麺","cookingTime":20,"ingredients":[{"name":"パスタ","qty":320},{"name":"ツナ缶","qty":2},{"name":"玉ねぎ","qty":1},{"name":"にんにく","qty":2},{"name":"油","qty":30},{"name":"塩","qty":5}],"steps":["パスタを表示時間より1分短くゆでる","にんにくを油でじっくり炒め、玉ねぎを加えて炒める","ツナとパスタのゆで汁を加え、塩で味を整える","ゆで上がったパスタを和える"]},{"id":22,"category":"主菜","name":"ミートソースパスタ","tags":["がっつり"],"mainCategory":"ひき肉","cookingTime":30,"ingredients":[{"name":"パスタ","qty":320},{"name":"合いびき肉","qty":200},{"name":"玉ねぎ","qty":1},{"name":"にんじん","qty":0.5},{"name":"ケチャップ","qty":100},{"name":"ソース","qty":30},{"name":"コンソメ","qty":1}],"steps":["玉ねぎ・にんじんをみじん切りにする","鍋でひき肉を炒め、野菜を加えてさらに炒める","ケチャップ・ソース・コンソメ・水を加え、20分ほど煮込む","ゆでたパスタにかける"]},{"id":23,"category":"主菜","name":"焼きうどん","tags":["節約","時短"],"mainCategory":"麺","cookingTime":15,"ingredients":[{"name":"うどん","qty":4},{"name":"豚こま切れ","qty":200},{"name":"キャベツ","qty":0.25},{"name":"にんじん","qty":0.5},{"name":"醤油","qty":30},{"name":"ソース","qty":20},{"name":"油","qty":20}],"steps":["キャベツ・にんじん・玉ねぎを食べやすく切り、豚こまも切る","フライパンで豚肉を炒め、野菜を硬いものから順に加える","うどんを加えてほぐしながら炒める","醤油とソースで味を整える"]},{"id":24,"category":"主菜","name":"野菜炒め","tags":["節約","時短"],"mainCategory":"豚","cookingTime":15,"ingredients":[{"name":"豚こま切れ","qty":200},{"name":"キャベツ","qty":0.25},{"name":"もやし","qty":1},{"name":"にんじん","qty":0.5},{"name":"ピーマン","qty":2},{"name":"醤油","qty":20},{"name":"油","qty":20}],"steps":["野菜を食べやすい大きさに切り、肉も切る","強火のフライパンで肉を炒め、野菜を硬いものから加える","全体に油が回ったら醤油で味を整え、強火で水分を飛ばす"]},{"id":25,"category":"主菜","name":"親子丼","tags":["節約","時短"],"mainCategory":"鶏","cookingTime":20,"ingredients":[{"name":"鶏もも肉","qty":300},{"name":"卵","qty":4},{"name":"玉ねぎ","qty":1},{"name":"醤油","qty":40},{"name":"みりん","qty":30},{"name":"砂糖","qty":10},{"name":"だしの素","qty":10},{"name":"米","qty":400}],"steps":["鶏もも肉は一口大、玉ねぎは薄切りにする","だし汁・醤油・みりん・砂糖を煮立て、玉ねぎと鶏肉を煮る","溶き卵の半量を回し入れて半熟になったら、残りも加える","ご飯にのせて完成"]},{"id":26,"category":"主菜","name":"豚丼","tags":["がっつり","時短"],"mainCategory":"豚","cookingTime":15,"ingredients":[{"name":"豚バラ肉","qty":300},{"name":"玉ねぎ","qty":1},{"name":"醤油","qty":40},{"name":"みりん","qty":30},{"name":"砂糖","qty":15},{"name":"生姜","qty":10},{"name":"米","qty":400}],"steps":["豚バラ肉と薄切り玉ねぎを用意する","醤油・みりん・砂糖・おろし生姜を煮立てる","玉ねぎを加えて煮、豚肉を加えて火を通す","ご飯にのせて完成"]},{"id":27,"category":"主菜","name":"オムライス","tags":["定番"],"mainCategory":"鶏","cookingTime":25,"ingredients":[{"name":"鶏もも肉","qty":200},{"name":"玉ねぎ","qty":1},{"name":"卵","qty":6},{"name":"米","qty":400},{"name":"ケチャップ","qty":60},{"name":"バター","qty":20},{"name":"コンソメ","qty":1}],"steps":["鶏もも肉と玉ねぎをみじん切りにし、バターで炒める","ご飯を加えて炒め、ケチャップ・コンソメで味付け","溶き卵をフライパンに流し、半熟になったらチキンライスを乗せて包む","皿に盛りケチャップをかける"]},{"id":28,"category":"主菜","name":"豆腐ハンバーグ","tags":["健康","節約"],"mainCategory":"ひき肉","cookingTime":30,"ingredients":[{"name":"鶏ひき肉","qty":200},{"name":"豆腐（木綿）","qty":1},{"name":"玉ねぎ","qty":1},{"name":"卵","qty":1},{"name":"パン粉","qty":30},{"name":"醤油","qty":30},{"name":"みりん","qty":20}],"steps":["豆腐は水切りし、玉ねぎはみじん切りで炒める","鶏ひき肉に豆腐・玉ねぎ・卵・パン粉を加えて練る","小判型に成形し、フライパンで両面焼く","蓋をして蒸し焼きにし、醤油・みりんでソースを作って絡める"]},{"id":29,"category":"主菜","name":"厚揚げと豚肉の炒め物","tags":["節約","時短"],"mainCategory":"豚","cookingTime":15,"ingredients":[{"name":"厚揚げ","qty":2},{"name":"豚こま切れ","qty":200},{"name":"ピーマン","qty":2},{"name":"にんにく","qty":1},{"name":"醤油","qty":30},{"name":"砂糖","qty":10},{"name":"ごま油","qty":10}],"steps":["厚揚げは熱湯をかけて油抜きし、食べやすく切る","にんにくを炒め、豚こま・ピーマンを炒める","厚揚げを加えてさっと炒め、醤油・砂糖・ごま油で味付け"]},{"id":30,"category":"主菜","name":"さば缶トマトパスタ","tags":["健康","時短"],"mainCategory":"麺","cookingTime":20,"ingredients":[{"name":"パスタ","qty":320},{"name":"さば缶","qty":1},{"name":"トマト","qty":2},{"name":"玉ねぎ","qty":1},{"name":"にんにく","qty":2},{"name":"油","qty":20},{"name":"塩","qty":5}],"steps":["パスタをゆで始める","にんにくを油で炒め、刻んだ玉ねぎ・トマトを加える","さば缶を汁ごと加え、軽く煮詰める","ゆでたパスタを加えて和え、塩で味を整える"]},{"id":31,"category":"主菜","name":"鶏の唐揚げ風オーブン焼き","tags":["健康"],"mainCategory":"鶏","cookingTime":30,"ingredients":[{"name":"鶏もも肉","qty":400},{"name":"醤油","qty":30},{"name":"にんにく","qty":1},{"name":"生姜","qty":10},{"name":"片栗粉","qty":30},{"name":"オリーブオイル","qty":20}],"steps":["鶏もも肉を一口大に切り、醤油・にんにく・生姜に漬ける","片栗粉をまぶし、オリーブオイルを絡める","200℃のオーブンで20分焼き、表面をカリッと仕上げる"]},{"id":32,"category":"主菜","name":"手羽元のさっぱり煮","tags":["定番","健康"],"mainCategory":"鶏","cookingTime":40,"ingredients":[{"name":"鶏手羽元","qty":500},{"name":"醤油","qty":50},{"name":"酢","qty":50},{"name":"砂糖","qty":20},{"name":"生姜","qty":15},{"name":"卵","qty":4}],"steps":["手羽元に切り込みを入れ、ゆで卵を作っておく","鍋に手羽元・醤油・酢・砂糖・生姜・水を入れて煮立てる","落とし蓋をして30分煮、ゆで卵を加えて10分煮る"]},{"id":33,"category":"主菜","name":"鶏むね肉の南蛮漬け","tags":["健康"],"mainCategory":"鶏","cookingTime":30,"ingredients":[{"name":"鶏むね肉","qty":400},{"name":"玉ねぎ","qty":1},{"name":"にんじん","qty":0.5},{"name":"ピーマン","qty":2},{"name":"酢","qty":50},{"name":"醤油","qty":30},{"name":"砂糖","qty":20},{"name":"片栗粉","qty":30}],"steps":["鶏むね肉を一口大の薄切りにし、片栗粉をまぶす","玉ねぎ・にんじん・ピーマンを千切りにする","酢・醤油・砂糖を合わせた漬けダレに野菜を入れる","鶏肉を揚げ焼きにし、熱いうちに漬けダレに浸す"]},{"id":34,"category":"主菜","name":"よだれ鶏","tags":["がっつり"],"mainCategory":"鶏","cookingTime":25,"ingredients":[{"name":"鶏むね肉","qty":400},{"name":"長ねぎ","qty":0.5},{"name":"にんにく","qty":1},{"name":"生姜","qty":10},{"name":"醤油","qty":30},{"name":"酢","qty":20},{"name":"ごま油","qty":15}],"steps":["鶏むね肉を茹でて、冷めるまで茹で汁の中で寝かせる","長ねぎ・にんにく・生姜をみじん切りにする","醤油・酢・ごま油・豆板醤・刻み薬味を合わせてタレを作る","鶏を薄切りにして皿に盛り、タレをかける"]},{"id":35,"category":"主菜","name":"鶏ひき肉のそぼろ丼","tags":["節約","時短"],"mainCategory":"ひき肉","cookingTime":15,"ingredients":[{"name":"鶏ひき肉","qty":300},{"name":"卵","qty":4},{"name":"生姜","qty":10},{"name":"醤油","qty":30},{"name":"みりん","qty":30},{"name":"砂糖","qty":20},{"name":"米","qty":400}],"steps":["フライパンで鶏ひき肉を炒め、おろし生姜・醤油・みりん・砂糖で煮絡める","別のフライパンで炒り卵を作る","ご飯にそぼろと炒り卵を半分ずつのせて完成"]},{"id":36,"category":"主菜","name":"チキンクリームシチュー","tags":["定番"],"mainCategory":"鶏","cookingTime":35,"ingredients":[{"name":"鶏もも肉","qty":300},{"name":"玉ねぎ","qty":2},{"name":"にんじん","qty":1},{"name":"じゃがいも","qty":2},{"name":"シチュールー","qty":4},{"name":"牛乳","qty":200}],"steps":["鶏もも肉・玉ねぎ・にんじん・じゃがいもを切る","鍋で鶏肉を炒め、野菜を加えて軽く炒める","水を加えて煮込み、野菜が柔らかくなったらルーを溶かす","牛乳を加えて温め、とろみがついたら完成"]},{"id":37,"category":"主菜","name":"鶏のトマト煮","tags":["健康"],"mainCategory":"鶏","cookingTime":30,"ingredients":[{"name":"鶏もも肉","qty":400},{"name":"玉ねぎ","qty":1},{"name":"にんにく","qty":2},{"name":"トマト","qty":3},{"name":"コンソメ","qty":1},{"name":"オリーブオイル","qty":30}],"steps":["鶏もも肉に塩こしょうし、表面に焼き色をつける","にんにくと玉ねぎを炒め、鶏肉を戻す","カットトマト・コンソメを加えて20分煮込む","塩こしょうで味を整える"]},{"id":38,"category":"主菜","name":"タンドリーチキン風","tags":["がっつり"],"mainCategory":"鶏","cookingTime":30,"ingredients":[{"name":"鶏もも肉","qty":400},{"name":"プレーンヨーグルト","qty":100},{"name":"カレー粉","qty":15},{"name":"にんにく","qty":1},{"name":"生姜","qty":10},{"name":"塩","qty":5}],"steps":["ヨーグルト・カレー粉・にんにく・生姜・塩を合わせ、鶏もも肉を漬ける","30分以上漬け置く","フライパンまたはオーブンで両面こんがり焼く"]},{"id":39,"category":"主菜","name":"豚の角煮","tags":["がっつり"],"mainCategory":"豚","cookingTime":90,"ingredients":[{"name":"豚バラ肉","qty":500},{"name":"生姜","qty":20},{"name":"長ねぎ","qty":0.5},{"name":"醤油","qty":80},{"name":"みりん","qty":50},{"name":"砂糖","qty":40},{"name":"酒","qty":100}],"steps":["豚バラ肉を大きめに切り、表面を焼き付ける","鍋に豚肉・生姜・長ねぎ・水を入れ、1時間下茹でする","茹で汁を捨て、醤油・みりん・砂糖・酒を加えて30分煮る","煮汁が半分になるまで煮詰める"]},{"id":40,"category":"主菜","name":"とんかつ","tags":["定番","がっつり"],"mainCategory":"豚","cookingTime":30,"ingredients":[{"name":"豚ロース","qty":4},{"name":"卵","qty":1},{"name":"小麦粉","qty":30},{"name":"パン粉","qty":80},{"name":"油","qty":200},{"name":"キャベツ","qty":0.25}],"steps":["豚ロース肉に塩こしょうし、小麦粉・溶き卵・パン粉の順につける","170〜180℃の油でカラッと揚げる","油を切って食べやすく切る","千切りキャベツとソースを添える"]},{"id":41,"category":"主菜","name":"豚キムチ炒め","tags":["がっつり","時短"],"mainCategory":"豚","cookingTime":15,"ingredients":[{"name":"豚バラ肉","qty":300},{"name":"キムチ","qty":200},{"name":"ニラ","qty":0.5},{"name":"もやし","qty":1},{"name":"ごま油","qty":15}],"steps":["豚バラ肉・ニラ・もやしを切る","ごま油で豚バラを炒め、火が通ったらキムチを加える","もやしとニラを加えて強火で手早く炒める"]},{"id":42,"category":"主菜","name":"ゴーヤチャンプルー","tags":["健康"],"mainCategory":"豚","cookingTime":20,"ingredients":[{"name":"豚バラ肉","qty":200},{"name":"豆腐（木綿）","qty":1},{"name":"卵","qty":2},{"name":"もやし","qty":1},{"name":"醤油","qty":20},{"name":"ごま油","qty":15}],"steps":["豆腐を水切りして手で崩す","豚バラを炒め、ゴーヤ・もやしを加えて炒める","豆腐を加えて炒め、溶き卵を回し入れる","醤油・ごま油で味を整える"]},{"id":43,"category":"主菜","name":"酢豚","tags":["がっつり"],"mainCategory":"豚","cookingTime":35,"ingredients":[{"name":"豚肩ロース","qty":300},{"name":"玉ねぎ","qty":1},{"name":"パプリカ（赤）","qty":1},{"name":"パプリカ（黄）","qty":1},{"name":"片栗粉","qty":30},{"name":"酢","qty":40},{"name":"砂糖","qty":30},{"name":"ケチャップ","qty":50},{"name":"醤油","qty":20}],"steps":["豚肩ロースを一口大に切って下味をつけ、片栗粉をまぶして揚げる","パプリカ・玉ねぎを炒める","ケチャップ・酢・砂糖・醤油を合わせたタレを加え、揚げた豚肉を戻す","全体に絡めて完成"]},{"id":44,"category":"主菜","name":"豚しゃぶサラダ","tags":["健康","時短"],"mainCategory":"豚","cookingTime":15,"ingredients":[{"name":"豚ロース","qty":300},{"name":"レタス","qty":0.5},{"name":"トマト","qty":2},{"name":"きゅうり","qty":1},{"name":"ポン酢","qty":50}],"steps":["湯を沸かし、豚ロースを1枚ずつしゃぶしゃぶしてザルに上げる","レタス・トマト・きゅうりを食べやすく切る","皿に野菜と豚肉を盛り、ポン酢をかける"]},{"id":45,"category":"主菜","name":"チャプチェ","tags":["時短"],"mainCategory":"麺","cookingTime":25,"ingredients":[{"name":"牛こま切れ","qty":200},{"name":"春雨","qty":100},{"name":"にんじん","qty":0.5},{"name":"ピーマン","qty":2},{"name":"玉ねぎ","qty":1},{"name":"醤油","qty":30},{"name":"砂糖","qty":15},{"name":"ごま油","qty":15}],"steps":["春雨を表示通り戻し、食べやすく切る","牛肉・にんじん・ピーマン・玉ねぎを切る","フライパンで牛肉を炒め、野菜を加えて炒める","春雨と醤油・砂糖・ごま油を加えて炒め合わせる"]},{"id":46,"category":"主菜","name":"ビーフシチュー","tags":["がっつり"],"mainCategory":"牛","cookingTime":60,"ingredients":[{"name":"牛こま切れ","qty":400},{"name":"玉ねぎ","qty":2},{"name":"にんじん","qty":1},{"name":"じゃがいも","qty":2},{"name":"ハヤシルー","qty":4},{"name":"ケチャップ","qty":30}],"steps":["牛肉と野菜を切り、牛肉に焼き色をつける","玉ねぎを炒め、にんじん・じゃがいもと牛肉、水を加えて煮込む","野菜が柔らかくなったらルーを溶かす","ケチャップを加えて10分ほど煮込んで完成"]},{"id":47,"category":"主菜","name":"牛丼","tags":["定番","時短"],"mainCategory":"牛","cookingTime":20,"ingredients":[{"name":"牛こま切れ","qty":400},{"name":"玉ねぎ","qty":2},{"name":"生姜","qty":10},{"name":"醤油","qty":50},{"name":"みりん","qty":40},{"name":"砂糖","qty":20},{"name":"米","qty":400}],"steps":["玉ねぎを薄切りにする","醤油・みりん・砂糖・酒・おろし生姜・水を煮立てる","玉ねぎを加えて煮、牛肉を加えてさっと火を通す","ご飯にのせて完成"]},{"id":48,"category":"主菜","name":"ロールキャベツ","tags":["定番"],"mainCategory":"ひき肉","cookingTime":60,"ingredients":[{"name":"合いびき肉","qty":300},{"name":"キャベツ","qty":1},{"name":"玉ねぎ","qty":1},{"name":"卵","qty":1},{"name":"パン粉","qty":30},{"name":"コンソメ","qty":2},{"name":"トマト","qty":1}],"steps":["キャベツを1枚ずつはがし、塩茹でして冷ます","ひき肉・玉ねぎみじん切り・卵・パン粉でタネを作り、キャベツで巻く","鍋にコンソメスープと刻みトマトを入れ、ロールキャベツを並べる","落とし蓋をして弱火で30分煮込む"]},{"id":49,"category":"主菜","name":"麻婆ナス","tags":["がっつり"],"mainCategory":"ひき肉","cookingTime":25,"ingredients":[{"name":"豚ひき肉","qty":200},{"name":"ナス","qty":4},{"name":"長ねぎ","qty":0.5},{"name":"にんにく","qty":2},{"name":"生姜","qty":10},{"name":"豆板醤","qty":10},{"name":"味噌","qty":20},{"name":"醤油","qty":15}],"steps":["ナスを乱切りにし、油で素揚げまたは炒める","にんにく・生姜・豆板醤を炒め、豚ひき肉を加えて炒める","味噌・醤油・水を加え、ナスを戻し入れる","長ねぎを加え、軽く煮絡めて完成"]},{"id":50,"category":"主菜","name":"ガパオライス","tags":["がっつり","時短"],"mainCategory":"ひき肉","cookingTime":20,"ingredients":[{"name":"鶏ひき肉","qty":300},{"name":"パプリカ（赤）","qty":1},{"name":"玉ねぎ","qty":1},{"name":"にんにく","qty":2},{"name":"卵","qty":4},{"name":"オイスターソース","qty":30},{"name":"米","qty":400}],"steps":["パプリカ・玉ねぎ・にんにくをみじん切りにする","鶏ひき肉とにんにくを炒め、野菜を加える","オイスターソースで味付けし、強火で炒める","ご飯と目玉焼きを添えて盛り付ける"]},{"id":51,"category":"主菜","name":"スコッチエッグ","tags":["がっつり"],"mainCategory":"ひき肉","cookingTime":35,"ingredients":[{"name":"合いびき肉","qty":300},{"name":"卵","qty":4},{"name":"玉ねぎ","qty":0.5},{"name":"パン粉","qty":30},{"name":"小麦粉","qty":30},{"name":"油","qty":100}],"steps":["ゆで卵を作って殻をむく","ハンバーグだねを作り、ゆで卵を包む","小麦粉・溶き卵・パン粉をつけ、170℃の油で揚げる","半分に切って盛り付ける"]},{"id":52,"category":"主菜","name":"グラタン","tags":["がっつり"],"mainCategory":"麺","cookingTime":45,"ingredients":[{"name":"鶏もも肉","qty":200},{"name":"玉ねぎ","qty":1},{"name":"マカロニ","qty":200},{"name":"牛乳","qty":400},{"name":"バター","qty":30},{"name":"小麦粉","qty":30},{"name":"チーズ（ピザ用）","qty":100}],"steps":["マカロニを表示通りゆでる","鶏もも肉と玉ねぎを炒め、小麦粉を加えて炒める","牛乳を少しずつ加えてホワイトソースを作る","耐熱皿にマカロニ・ソース・チーズを重ね、200℃で焼き色がつくまで焼く"]},{"id":53,"category":"主菜","name":"チャーハン","tags":["節約","時短"],"mainCategory":"豚","cookingTime":15,"ingredients":[{"name":"豚こま切れ","qty":150},{"name":"卵","qty":3},{"name":"長ねぎ","qty":0.5},{"name":"米","qty":400},{"name":"醤油","qty":20},{"name":"鶏ガラスープの素","qty":10},{"name":"ごま油","qty":15}],"steps":["豚こま・長ねぎ・卵を準備し、ご飯は温めておく","油で溶き卵を炒め、半熟のうちにご飯を加える","豚こま・長ねぎを加えて炒め、鶏ガラスープの素・醤油で味付け","最後にごま油を回しかけ、強火で香ばしく仕上げる"]},{"id":54,"category":"主菜","name":"焼き鮭定食","tags":["健康","時短"],"mainCategory":"魚","cookingTime":15,"ingredients":[{"name":"鮭切り身","qty":4},{"name":"塩","qty":5},{"name":"大根","qty":0.25}],"steps":["鮭に塩を振って10分置き、水分を拭き取る","グリルで皮目から焼く","大根おろしを添えて盛り付ける"]},{"id":55,"category":"主菜","name":"あじの南蛮漬け","tags":["健康"],"mainCategory":"魚","cookingTime":30,"ingredients":[{"name":"あじ","qty":4},{"name":"玉ねぎ","qty":1},{"name":"にんじん","qty":0.5},{"name":"酢","qty":50},{"name":"砂糖","qty":20},{"name":"醤油","qty":30},{"name":"小麦粉","qty":30},{"name":"油","qty":100}],"steps":["あじを三枚におろし、塩こしょうして小麦粉をまぶす","油でカラッと揚げる","玉ねぎ・にんじん・ピーマンを千切りにする","酢・醤油・砂糖の漬けダレに野菜と揚げたあじを浸す"]},{"id":56,"category":"主菜","name":"いわしの梅煮","tags":["健康","節約"],"mainCategory":"魚","cookingTime":25,"ingredients":[{"name":"いわし","qty":4},{"name":"梅干し","qty":2},{"name":"生姜","qty":15},{"name":"醤油","qty":30},{"name":"みりん","qty":30},{"name":"酒","qty":30}],"steps":["いわしの内臓を取り、塩水で洗う","鍋に水・酒・醤油・みりん・梅干し・生姜を入れて煮立てる","いわしを並べ入れ、落とし蓋をして20分ほど煮る"]},{"id":57,"category":"主菜","name":"さんまの塩焼き","tags":["定番","時短","健康"],"mainCategory":"魚","cookingTime":15,"ingredients":[{"name":"さんま","qty":4},{"name":"塩","qty":5},{"name":"大根","qty":0.25}],"steps":["さんまに塩を振って10分置く","出てきた水分を拭き取る","グリルで皮目から焼き、両面こんがりと焼く","大根おろしを添える"]},{"id":58,"category":"主菜","name":"ホイコーロー丼","tags":["がっつり","時短"],"mainCategory":"豚","cookingTime":20,"ingredients":[{"name":"豚バラ肉","qty":250},{"name":"キャベツ","qty":0.25},{"name":"ピーマン","qty":2},{"name":"にんにく","qty":1},{"name":"甜麺醤","qty":30},{"name":"豆板醤","qty":5},{"name":"米","qty":400}],"steps":["キャベツ・ピーマンを食べやすく切る","豚バラ肉を炒め、にんにくを加える","野菜を加えて炒め、甜麺醤・豆板醤で味付け","ご飯にのせて完成"]},{"id":59,"category":"主菜","name":"魚介のアクアパッツァ","tags":["健康"],"mainCategory":"魚介","cookingTime":30,"ingredients":[{"name":"たら切り身","qty":4},{"name":"あさり","qty":200},{"name":"ミニトマト","qty":1},{"name":"にんにく","qty":2},{"name":"オリーブオイル","qty":30},{"name":"塩","qty":5}],"steps":["たらに塩を振り、フライパンで焼き色をつける","にんにく・あさり・ミニトマトを加える","オリーブオイルと水を加え、蓋をして10分蒸し煮にする","塩で味を整えて完成"]},{"id":60,"category":"主菜","name":"鶏もも肉のオーブン焼き","tags":["時短"],"mainCategory":"鶏","cookingTime":30,"ingredients":[{"name":"鶏もも肉","qty":400},{"name":"じゃがいも","qty":2},{"name":"にんにく","qty":2},{"name":"オリーブオイル","qty":30},{"name":"塩","qty":8}],"steps":["じゃがいもを薄切り、にんにくは潰す","鶏もも肉に塩を振り、じゃがいもと一緒に天板に並べる","オリーブオイルとにんにくをかける","200℃のオーブンで25〜30分焼く"]},{"id":61,"category":"副菜","name":"ほうれん草のおひたし","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"ほうれん草","qty":1},{"name":"醤油","qty":15},{"name":"だしの素","qty":5}],"steps":["ほうれん草をたっぷりの湯でさっと茹でる","冷水にとってあくを抜き、水気をしっかり絞る","食べやすく切り、醤油とだしの素で和える"]},{"id":62,"category":"副菜","name":"小松菜のごま和え","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"小松菜","qty":1},{"name":"醤油","qty":15},{"name":"砂糖","qty":10},{"name":"ごま油","qty":5}],"steps":["小松菜を熱湯でさっと茹で、冷水にとって水気を絞る","食べやすい長さに切る","すりごま・醤油・砂糖を合わせ、小松菜と和える"]},{"id":63,"category":"副菜","name":"もやしのナムル","tags":["節約","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"もやし","qty":1},{"name":"ごま油","qty":10},{"name":"醤油","qty":10},{"name":"にんにく","qty":1}],"steps":["もやしを熱湯で1分ほど茹でて水気を切る","ボウルでごま油・醤油・おろしにんにくと和える","塩で味を整える"]},{"id":64,"category":"副菜","name":"きゅうりとわかめの酢の物","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"きゅうり","qty":2},{"name":"わかめ（乾燥）","qty":5},{"name":"酢","qty":30},{"name":"砂糖","qty":10},{"name":"醤油","qty":10}],"steps":["きゅうりを薄切りにし、塩を振って10分置き水気を絞る","乾燥わかめを水で戻して水気を切る","酢・砂糖・醤油を合わせ、きゅうりとわかめを和える"]},{"id":65,"category":"副菜","name":"ポテトサラダ","tags":["定番"],"mainCategory":"","cookingTime":25,"ingredients":[{"name":"じゃがいも","qty":3},{"name":"にんじん","qty":0.5},{"name":"きゅうり","qty":1},{"name":"卵","qty":2},{"name":"マヨネーズ","qty":60},{"name":"塩","qty":5}],"steps":["じゃがいもとにんじんを茹で、じゃがいもは粗く潰す","きゅうりは薄切りに塩を振り、水気を絞る","ゆで卵を粗く刻む","材料をマヨネーズと塩で和える"]},{"id":66,"category":"副菜","name":"マカロニサラダ","tags":["定番"],"mainCategory":"","cookingTime":20,"ingredients":[{"name":"パスタ","qty":100},{"name":"にんじん","qty":0.5},{"name":"きゅうり","qty":1},{"name":"マヨネーズ","qty":60},{"name":"塩","qty":5}],"steps":["マカロニを表示通り茹で、冷水でしめて水気を切る","にんじんは薄切り、きゅうりは輪切りに塩を振り水気を絞る","マヨネーズと塩で和える"]},{"id":67,"category":"副菜","name":"冷奴","tags":["時短"],"mainCategory":"","cookingTime":5,"ingredients":[{"name":"豆腐（絹）","qty":1},{"name":"長ねぎ","qty":0.25},{"name":"醤油","qty":15},{"name":"生姜","qty":5}],"steps":["豆腐を食べやすい大きさに切って皿に盛る","小口切りの長ねぎ、おろし生姜をのせる","醤油をかけていただく"]},{"id":68,"category":"副菜","name":"納豆","tags":["健康","時短"],"mainCategory":"","cookingTime":3,"ingredients":[{"name":"納豆","qty":4}],"steps":["納豆をパックから出して器に移す","付属のタレとからしを加えて混ぜる"]},{"id":69,"category":"副菜","name":"卵焼き","tags":["定番","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"卵","qty":4},{"name":"砂糖","qty":10},{"name":"醤油","qty":5},{"name":"油","qty":10}],"steps":["卵を溶きほぐし、砂糖と醤油を加えて混ぜる","卵焼き器に油を引き、卵液を1/3入れて巻く","残りの卵液を2回に分けて流し込み、その都度巻いていく"]},{"id":70,"category":"副菜","name":"きんぴらごぼう","tags":["定番","健康"],"mainCategory":"","cookingTime":20,"ingredients":[{"name":"にんじん","qty":1},{"name":"醤油","qty":20},{"name":"みりん","qty":15},{"name":"砂糖","qty":10},{"name":"ごま油","qty":10}],"steps":["にんじんを千切りにする","ごま油でにんじんを炒める","醤油・みりん・砂糖を加えて煮絡める","汁気が飛んだら完成"]},{"id":71,"category":"副菜","name":"ひじきの煮物","tags":["健康"],"mainCategory":"","cookingTime":25,"ingredients":[{"name":"にんじん","qty":0.5},{"name":"油揚げ","qty":1},{"name":"醤油","qty":20},{"name":"みりん","qty":15},{"name":"砂糖","qty":10},{"name":"だしの素","qty":5}],"steps":["乾燥ひじきを水で戻す（記載がなくても、現代家庭料理として代用品想定）","にんじんを千切り、油揚げを細切りにする","油で炒め、醤油・みりん・砂糖・だしの素・水を加える","汁気がなくなるまで煮含める"]},{"id":72,"category":"副菜","name":"切り干し大根の煮物","tags":["健康"],"mainCategory":"","cookingTime":25,"ingredients":[{"name":"にんじん","qty":0.5},{"name":"油揚げ","qty":1},{"name":"醤油","qty":20},{"name":"みりん","qty":15},{"name":"砂糖","qty":10},{"name":"だしの素","qty":5}],"steps":["切り干し大根を水で戻し、食べやすく切る","にんじん・油揚げを細切りにする","油で炒め、醤油・みりん・砂糖・だしの素を加える","弱火で15分ほど煮る"]},{"id":73,"category":"副菜","name":"なすの揚げ浸し","tags":["健康"],"mainCategory":"","cookingTime":20,"ingredients":[{"name":"ナス","qty":3},{"name":"醤油","qty":30},{"name":"みりん","qty":20},{"name":"だしの素","qty":10},{"name":"油","qty":50}],"steps":["なすを縦半分に切り、皮目に切り込みを入れる","油で揚げて熱いうちに油を切る","醤油・みりん・だしの素を煮立てたつゆに浸す","冷蔵庫で冷やすとさらに美味しい"]},{"id":74,"category":"副菜","name":"ピーマンの肉詰め（小）","tags":["がっつり"],"mainCategory":"","cookingTime":25,"ingredients":[{"name":"ピーマン","qty":4},{"name":"合いびき肉","qty":100},{"name":"玉ねぎ","qty":0.25},{"name":"卵","qty":0.5},{"name":"パン粉","qty":15}],"steps":["ピーマンを縦半分に切り、種を取る","ひき肉・玉ねぎみじん切り・卵・パン粉を混ぜてタネを作る","ピーマンにタネを詰める","フライパンで肉側から焼き、蓋をして蒸し焼きにする"]},{"id":75,"category":"副菜","name":"トマトとモッツァレラ","tags":["時短","健康"],"mainCategory":"","cookingTime":5,"ingredients":[{"name":"トマト","qty":2},{"name":"チーズ（ピザ用）","qty":50},{"name":"油","qty":10},{"name":"塩","qty":3}],"steps":["トマトを輪切りにする","モッツァレラチーズを薄切りにする","皿に交互に並べ、オリーブオイルと塩をふる"]},{"id":76,"category":"副菜","name":"コールスロー","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"キャベツ","qty":0.25},{"name":"にんじん","qty":0.5},{"name":"マヨネーズ","qty":50},{"name":"砂糖","qty":10},{"name":"塩","qty":3}],"steps":["キャベツとにんじんを千切りにする","塩を振って10分置き、水気をしっかり絞る","マヨネーズと砂糖で和える"]},{"id":77,"category":"副菜","name":"ブロッコリーのサラダ","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"ブロッコリー","qty":0.5},{"name":"マヨネーズ","qty":30},{"name":"塩","qty":3}],"steps":["ブロッコリーを小房に分けて茹でる","冷水にとって水気を切る","マヨネーズと塩で和える"]},{"id":78,"category":"副菜","name":"大根サラダ","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"大根","qty":0.25},{"name":"にんじん","qty":0.25},{"name":"マヨネーズ","qty":30}],"steps":["大根とにんじんを千切りにする","冷水にさらしてシャキッとさせ、水気を切る","マヨネーズで和える"]},{"id":79,"category":"副菜","name":"しらすおろし","tags":["健康","時短"],"mainCategory":"","cookingTime":5,"ingredients":[{"name":"大根","qty":0.25},{"name":"醤油","qty":10}],"steps":["大根をすりおろし、軽く水気を切る","皿に大根おろしを盛り、しらすをのせる","醤油をかけていただく"]},{"id":80,"category":"副菜","name":"きのこのバター炒め","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"しめじ","qty":1},{"name":"えのき","qty":1},{"name":"バター","qty":20},{"name":"醤油","qty":15}],"steps":["しめじとえのきの石づきを取り、ほぐす","フライパンにバターを溶かし、きのこを炒める","しんなりしたら醤油を加えて手早く絡める"]},{"id":81,"category":"副菜","name":"いんげんのごま和え","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"小松菜","qty":0.5},{"name":"醤油","qty":10},{"name":"砂糖","qty":10}],"steps":["小松菜を茹でて水気を絞り、食べやすく切る","すりごま・砂糖・醤油を合わせる","野菜と和える"]},{"id":82,"category":"副菜","name":"かぼちゃの煮物","tags":["定番"],"mainCategory":"","cookingTime":20,"ingredients":[{"name":"じゃがいも","qty":2},{"name":"醤油","qty":20},{"name":"みりん","qty":20},{"name":"砂糖","qty":15},{"name":"だしの素","qty":5}],"steps":["じゃがいもを大きめに切る","鍋に醤油・みりん・砂糖・だしの素・水を煮立てる","じゃがいもを加え、落とし蓋をして15分ほど煮る","汁気が少なくなるまで煮含める"]},{"id":83,"category":"副菜","name":"春雨サラダ","tags":["時短"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"きゅうり","qty":1},{"name":"にんじん","qty":0.5},{"name":"醤油","qty":20},{"name":"酢","qty":20},{"name":"砂糖","qty":10},{"name":"ごま油","qty":10}],"steps":["春雨を表示通り戻して食べやすく切る","きゅうり・にんじんを千切りにする","醤油・酢・砂糖・ごま油を合わせ、すべてを和える"]},{"id":84,"category":"副菜","name":"お漬物盛り合わせ","tags":["時短"],"mainCategory":"","cookingTime":3,"ingredients":[{"name":"きゅうり","qty":1},{"name":"大根","qty":0.25},{"name":"塩","qty":5}],"steps":["きゅうりと大根を食べやすく切る","塩を振って軽くもみ、10分置く","水気を絞って盛り付ける"]},{"id":85,"category":"副菜","name":"のり巻き卵","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"卵","qty":3},{"name":"味付けのり","qty":1},{"name":"砂糖","qty":5},{"name":"油","qty":5}],"steps":["卵を溶き、砂糖を加えて混ぜる","卵焼き器に薄く卵液を流し、味付けのりを乗せて巻く","残りの卵液を順次流して巻いていく"]},{"id":86,"category":"副菜","name":"きゅうりの浅漬け","tags":["時短","健康"],"mainCategory":"","cookingTime":5,"ingredients":[{"name":"きゅうり","qty":2},{"name":"塩","qty":5}],"steps":["きゅうりを乱切りにする","塩をまぶして10〜15分置く","水気を軽く絞っていただく"]},{"id":87,"category":"副菜","name":"なすの揚げびたし","tags":["健康"],"mainCategory":"","cookingTime":20,"ingredients":[{"name":"ナス","qty":3},{"name":"めんつゆ","qty":50},{"name":"生姜","qty":10},{"name":"油","qty":50}],"steps":["なすを縦4等分に切る","油で揚げ、めんつゆとおろし生姜のつけ汁に浸す","冷やしていただく"]},{"id":88,"category":"副菜","name":"ピーマンの塩昆布和え","tags":["時短","節約"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"ピーマン","qty":4},{"name":"ごま油","qty":10},{"name":"塩","qty":3}],"steps":["ピーマンを細切りにする","電子レンジで1分加熱する","ごま油と塩で和える"]},{"id":89,"category":"副菜","name":"無限ピーマン","tags":["時短","節約"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"ピーマン","qty":4},{"name":"ツナ缶","qty":1},{"name":"鶏ガラスープの素","qty":5},{"name":"ごま油","qty":10}],"steps":["ピーマンを細切りにする","耐熱ボウルにピーマン・ツナ・鶏ガラスープの素・ごま油を入れる","電子レンジで2〜3分加熱して混ぜる"]},{"id":90,"category":"副菜","name":"れんこんのきんぴら","tags":["健康"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"れんこん","qty":200},{"name":"にんじん","qty":0.5},{"name":"醤油","qty":20},{"name":"みりん","qty":15},{"name":"砂糖","qty":10},{"name":"ごま油","qty":10},{"name":"一味唐辛子","qty":1}],"steps":["れんこんを薄切りにし、にんじんを千切りにする","ごま油で炒め、醤油・みりん・砂糖を加える","汁気が飛ぶまで炒め、一味唐辛子をふる"]},{"id":91,"category":"副菜","name":"ごぼうのサラダ","tags":["健康"],"mainCategory":"","cookingTime":20,"ingredients":[{"name":"ごぼう","qty":1},{"name":"にんじん","qty":0.5},{"name":"マヨネーズ","qty":50},{"name":"すりごま","qty":10}],"steps":["ごぼうとにんじんを千切りにし、ごぼうは水にさらしてあく抜き","さっと茹でて水気を切る","マヨネーズとすりごまで和える"]},{"id":92,"category":"副菜","name":"里芋の煮物","tags":["定番"],"mainCategory":"","cookingTime":30,"ingredients":[{"name":"里芋","qty":6},{"name":"醤油","qty":30},{"name":"みりん","qty":25},{"name":"砂糖","qty":15},{"name":"だしの素","qty":5}],"steps":["里芋の皮をむき、塩でぬめりを取って水洗いする","鍋に里芋・醤油・みりん・砂糖・だしの素・水を入れる","落とし蓋をして20分ほど煮含める"]},{"id":93,"category":"副菜","name":"かぼちゃの煮付け","tags":["定番","健康"],"mainCategory":"","cookingTime":25,"ingredients":[{"name":"かぼちゃ","qty":1},{"name":"醤油","qty":25},{"name":"みりん","qty":25},{"name":"砂糖","qty":20},{"name":"だしの素","qty":5}],"steps":["かぼちゃを一口大に切り、面取りする","鍋にかぼちゃ・醤油・みりん・砂糖・だしの素・水を入れる","落とし蓋をして15分ほど煮る"]},{"id":94,"category":"副菜","name":"さつまいものレモン煮","tags":["健康"],"mainCategory":"","cookingTime":25,"ingredients":[{"name":"さつまいも","qty":2},{"name":"砂糖","qty":30},{"name":"はちみつ","qty":20},{"name":"塩","qty":2}],"steps":["さつまいもを輪切りにし、水にさらしてあく抜き","鍋にさつまいも・砂糖・はちみつ・塩・水を入れる","弱火で20分ほど煮含める"]},{"id":95,"category":"副菜","name":"長芋の短冊","tags":["時短","健康"],"mainCategory":"","cookingTime":5,"ingredients":[{"name":"長芋","qty":200},{"name":"醤油","qty":15},{"name":"いりごま","qty":5}],"steps":["長芋の皮をむき、短冊切りにする","皿に盛り、いりごまをふる","醤油をかけていただく"]},{"id":96,"category":"副菜","name":"アスパラのベーコン巻き","tags":["時短"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"アスパラガス","qty":8},{"name":"ベーコン","qty":100},{"name":"こしょう","qty":1},{"name":"油","qty":10}],"steps":["アスパラを5cm長さに切る","ベーコンを巻き、楊枝で留める","フライパンに油を引き、転がしながら焼く","こしょうを振って完成"]},{"id":97,"category":"副菜","name":"いんげんのごまよごし","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"いんげん","qty":200},{"name":"すりごま","qty":20},{"name":"砂糖","qty":10},{"name":"醤油","qty":15}],"steps":["小松菜を茹でて食べやすく切り、水気を絞る","すりごまと砂糖、醤油を合わせる","小松菜と和える"]},{"id":98,"category":"副菜","name":"オクラの鰹節和え","tags":["時短","健康"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"オクラ","qty":8},{"name":"醤油","qty":15},{"name":"だしの素","qty":3}],"steps":["オクラのうぶ毛を塩でこすり、さっと茹でる","冷水にとり、食べやすく切る","醤油とだしの素で和える"]},{"id":99,"category":"副菜","name":"カプレーゼ","tags":["時短"],"mainCategory":"","cookingTime":5,"ingredients":[{"name":"トマト","qty":2},{"name":"モッツァレラチーズ","qty":100},{"name":"オリーブオイル","qty":15},{"name":"塩","qty":3},{"name":"大葉","qty":5}],"steps":["トマトを輪切り、モッツァレラチーズを薄切りにする","皿に交互に並べる","オリーブオイルと塩をかけ、大葉を散らす"]},{"id":100,"category":"副菜","name":"ブロッコリーのおかか和え","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"ブロッコリー","qty":0.5},{"name":"醤油","qty":15},{"name":"だしの素","qty":3}],"steps":["ブロッコリーを小房に分けて茹でる","水気を切って食べやすくする","醤油とだしの素で和える"]},{"id":101,"category":"副菜","name":"カリフラワーのカレーピクルス","tags":["健康"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"カリフラワー","qty":0.5},{"name":"酢","qty":50},{"name":"砂糖","qty":30},{"name":"カレー粉","qty":5},{"name":"塩","qty":3}],"steps":["カリフラワーを小房に分け、さっと茹でる","酢・砂糖・カレー粉・塩を合わせる","熱いうちに漬け汁に浸し、冷蔵庫で30分以上冷やす"]},{"id":102,"category":"副菜","name":"カブの浅漬け","tags":["時短","健康"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"カブ","qty":3},{"name":"塩","qty":5},{"name":"大葉","qty":5}],"steps":["カブを薄切りまたはくし形切りにする","塩をまぶして10分置く","水気を絞り、刻んだ大葉と和える"]},{"id":103,"category":"副菜","name":"セロリの炒め物","tags":["健康"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"セロリ","qty":2},{"name":"ベーコン","qty":50},{"name":"オリーブオイル","qty":10},{"name":"塩","qty":3},{"name":"こしょう","qty":1}],"steps":["セロリを斜め薄切りにし、ベーコンも切る","オリーブオイルでベーコンを炒め、セロリを加える","塩こしょうで味を整える"]},{"id":104,"category":"副菜","name":"パプリカのマリネ","tags":["健康"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"パプリカ（赤）","qty":1},{"name":"パプリカ（黄）","qty":1},{"name":"オリーブオイル","qty":30},{"name":"酢","qty":30},{"name":"塩","qty":3},{"name":"にんにく","qty":1}],"steps":["パプリカを焼いて皮をむき、細切りにする（または直接細切りで可）","オリーブオイル・酢・塩・刻みにんにくを合わせる","パプリカと和え、30分以上味をなじませる"]},{"id":105,"category":"副菜","name":"ズッキーニのソテー","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"ズッキーニ","qty":1},{"name":"にんにく","qty":1},{"name":"オリーブオイル","qty":15},{"name":"塩","qty":3}],"steps":["ズッキーニを輪切りにする","オリーブオイルとにんにくでズッキーニを炒める","両面こんがり焼き、塩で味を整える"]},{"id":106,"category":"副菜","name":"春菊の白和え","tags":["健康"],"mainCategory":"","cookingTime":20,"ingredients":[{"name":"春菊","qty":1},{"name":"豆腐（絹）","qty":0.5},{"name":"すりごま","qty":15},{"name":"砂糖","qty":10},{"name":"醤油","qty":10}],"steps":["豆腐を水切りする","春菊を茹でて水気を絞り、食べやすく切る","豆腐をすり潰し、すりごま・砂糖・醤油を加える","春菊を加えて和える"]},{"id":107,"category":"副菜","name":"水菜とじゃこのサラダ","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"水菜","qty":1},{"name":"ちりめんじゃこ","qty":30},{"name":"ポン酢","qty":30},{"name":"ごま油","qty":10}],"steps":["水菜を食べやすく切る","フライパンでちりめんじゃこをカリッと炒る","水菜にじゃこをのせ、ポン酢とごま油をかける"]},{"id":108,"category":"副菜","name":"チンゲン菜の中華炒め","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"青梗菜","qty":2},{"name":"にんにく","qty":1},{"name":"鶏ガラスープの素","qty":5},{"name":"ごま油","qty":10}],"steps":["青梗菜を食べやすく切る","ごま油でにんにくを炒め、青梗菜を加える","鶏ガラスープの素で味を整え、強火で手早く炒める"]},{"id":109,"category":"副菜","name":"ニラ玉","tags":["時短","節約"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"ニラ","qty":1},{"name":"卵","qty":3},{"name":"鶏ガラスープの素","qty":5},{"name":"ごま油","qty":10}],"steps":["ニラを食べやすい長さに切る","溶き卵に鶏ガラスープの素を混ぜる","ごま油でニラを炒め、卵液を流し入れる","半熟のうちにふんわりまとめる"]},{"id":110,"category":"副菜","name":"えのきのバター醤油","tags":["時短","節約"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"えのき","qty":2},{"name":"バター","qty":20},{"name":"醤油","qty":15}],"steps":["えのきの石づきを取ってほぐす","バターで炒め、醤油を加えて絡める"]},{"id":111,"category":"副菜","name":"まいたけのソテー","tags":["時短","健康"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"まいたけ","qty":1},{"name":"バター","qty":15},{"name":"醤油","qty":10}],"steps":["まいたけを手でほぐす","バターで炒め、醤油を加えて絡める"]},{"id":112,"category":"副菜","name":"エリンギのバター焼き","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"エリンギ","qty":1},{"name":"バター","qty":15},{"name":"醤油","qty":10},{"name":"こしょう","qty":1}],"steps":["エリンギを縦に薄切りにする","バターで両面焼き、醤油とこしょうで味を整える"]},{"id":113,"category":"副菜","name":"こんにゃくの煮物","tags":["節約","健康"],"mainCategory":"","cookingTime":20,"ingredients":[{"name":"こんにゃく","qty":1},{"name":"醤油","qty":20},{"name":"みりん","qty":15},{"name":"砂糖","qty":10},{"name":"だしの素","qty":5}],"steps":["こんにゃくを下茹でして食べやすく切る","鍋に醤油・みりん・砂糖・だしの素・水を煮立てる","こんにゃくを加え、汁気がなくなるまで煮絡める"]},{"id":114,"category":"副菜","name":"はんぺんのバター焼き","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"はんぺん","qty":2},{"name":"バター","qty":15},{"name":"醤油","qty":10}],"steps":["はんぺんを食べやすく切る","バターで両面こんがり焼く","醤油を回しかける"]},{"id":115,"category":"副菜","name":"ちくわのきゅうり詰め","tags":["時短","節約"],"mainCategory":"","cookingTime":5,"ingredients":[{"name":"ちくわ","qty":4},{"name":"きゅうり","qty":1},{"name":"マヨネーズ","qty":20}],"steps":["きゅうりをちくわの長さに切り、ちくわの穴に詰める","食べやすく切る","マヨネーズを添える"]},{"id":116,"category":"汁物","name":"わかめと豆腐の味噌汁","tags":["定番","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"豆腐（絹）","qty":0.5},{"name":"わかめ（乾燥）","qty":5},{"name":"長ねぎ","qty":0.25},{"name":"味噌","qty":40},{"name":"だしの素","qty":10}],"steps":["鍋に水とだしの素を入れて煮立てる","乾燥わかめと角切り豆腐を加える","長ねぎの小口切りを加え、味噌を溶き入れる"]},{"id":117,"category":"汁物","name":"なめこと豆腐の味噌汁","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"豆腐（絹）","qty":0.5},{"name":"長ねぎ","qty":0.25},{"name":"味噌","qty":40},{"name":"だしの素","qty":10}],"steps":["鍋に水とだしの素を煮立てる","豆腐を加え、長ねぎを加える","味噌を溶き入れて完成"]},{"id":118,"category":"汁物","name":"玉ねぎとじゃがいもの味噌汁","tags":["節約","時短"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"玉ねぎ","qty":0.5},{"name":"じゃがいも","qty":1},{"name":"味噌","qty":40},{"name":"だしの素","qty":10}],"steps":["玉ねぎは薄切り、じゃがいもは小さめの角切りにする","鍋にだし汁を煮立て、じゃがいもから加える","柔らかくなったら玉ねぎを加えてさらに煮る","味噌を溶き入れて完成"]},{"id":119,"category":"汁物","name":"大根とにんじんの味噌汁","tags":["健康","時短"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"大根","qty":0.25},{"name":"にんじん","qty":0.5},{"name":"味噌","qty":40},{"name":"だしの素","qty":10}],"steps":["大根とにんじんをいちょう切りにする","だし汁で柔らかくなるまで煮る","味噌を溶き入れて完成"]},{"id":120,"category":"汁物","name":"小松菜と油揚げの味噌汁","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"小松菜","qty":0.5},{"name":"油揚げ","qty":1},{"name":"味噌","qty":40},{"name":"だしの素","qty":10}],"steps":["小松菜は3cm長さ、油揚げは細切りにする","だし汁を煮立て、油揚げを加える","小松菜を加えて30秒煮、味噌を溶き入れる"]},{"id":121,"category":"汁物","name":"きのこの味噌汁","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"しめじ","qty":0.5},{"name":"えのき","qty":0.5},{"name":"味噌","qty":40},{"name":"だしの素","qty":10}],"steps":["しめじとえのきの石づきを取り、ほぐす","だし汁を煮立ててきのこを加え、しんなりするまで煮る","味噌を溶き入れて完成"]},{"id":122,"category":"汁物","name":"豚汁","tags":["定番","がっつり"],"mainCategory":"","cookingTime":25,"ingredients":[{"name":"豚バラ肉","qty":100},{"name":"大根","qty":0.25},{"name":"にんじん","qty":0.5},{"name":"じゃがいも","qty":1},{"name":"長ねぎ","qty":0.5},{"name":"味噌","qty":50},{"name":"だしの素","qty":10},{"name":"ごま油","qty":5}],"steps":["大根・にんじん・じゃがいも・長ねぎを食べやすく切る","鍋にごま油を熱し、豚バラと野菜を炒める","だし汁を加え、野菜が柔らかくなるまで煮る","味噌を溶き入れて完成"]},{"id":123,"category":"汁物","name":"けんちん汁","tags":["健康"],"mainCategory":"","cookingTime":30,"ingredients":[{"name":"豆腐（木綿）","qty":0.5},{"name":"大根","qty":0.25},{"name":"にんじん","qty":0.5},{"name":"長ねぎ","qty":0.5},{"name":"しいたけ","qty":0.5},{"name":"醤油","qty":20},{"name":"だしの素","qty":10},{"name":"ごま油","qty":10}],"steps":["大根・にんじん・しいたけ・長ねぎを切る","ごま油で野菜を炒め、水と豆腐を加える","だしの素と醤油で味付けし、野菜が柔らかくなるまで煮る"]},{"id":124,"category":"汁物","name":"コンソメスープ","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"玉ねぎ","qty":0.5},{"name":"にんじん","qty":0.5},{"name":"コンソメ","qty":2},{"name":"塩","qty":3}],"steps":["玉ねぎとにんじんを薄切りにする","鍋に水・コンソメ・野菜を入れて煮る","塩で味を整える"]},{"id":125,"category":"汁物","name":"中華スープ","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"卵","qty":1},{"name":"長ねぎ","qty":0.25},{"name":"わかめ（乾燥）","qty":3},{"name":"ごま油","qty":5},{"name":"塩","qty":3}],"steps":["鍋に水を煮立て、わかめを加える","溶き卵を細く流し入れる","長ねぎ・ごま油・塩で味を整える"]},{"id":126,"category":"汁物","name":"コーンスープ","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"牛乳","qty":200},{"name":"バター","qty":10},{"name":"コンソメ","qty":1},{"name":"塩","qty":3}],"steps":["鍋に牛乳とコンソメを入れて温める","バターを溶かし、塩で味を整える"]},{"id":127,"category":"汁物","name":"卵スープ","tags":["節約","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"卵","qty":2},{"name":"長ねぎ","qty":0.25},{"name":"コンソメ","qty":2},{"name":"塩","qty":3}],"steps":["鍋に水とコンソメを煮立てる","溶き卵を細く流し入れる","長ねぎを加え、塩で味を整える"]},{"id":128,"category":"汁物","name":"もやしと卵のスープ","tags":["節約","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"もやし","qty":0.5},{"name":"卵","qty":1},{"name":"コンソメ","qty":2},{"name":"ごま油","qty":5}],"steps":["鍋に水とコンソメ、もやしを入れて煮る","溶き卵を細く流し入れる","ごま油を回しかけて完成"]},{"id":129,"category":"汁物","name":"白菜のスープ","tags":["健康","時短"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"白菜","qty":0.25},{"name":"ベーコン","qty":50},{"name":"コンソメ","qty":2},{"name":"塩","qty":3}],"steps":["白菜を食べやすく切り、ベーコンも切る","鍋にベーコンを炒め、白菜と水を加える","コンソメと塩で味を整え、白菜が柔らかくなるまで煮る"]},{"id":130,"category":"汁物","name":"ミネストローネ","tags":["健康"],"mainCategory":"","cookingTime":25,"ingredients":[{"name":"玉ねぎ","qty":0.5},{"name":"にんじん","qty":0.5},{"name":"じゃがいも","qty":1},{"name":"ベーコン","qty":50},{"name":"トマト","qty":1},{"name":"コンソメ","qty":2}],"steps":["玉ねぎ・にんじん・じゃがいも・ベーコンを角切りにする","鍋でベーコンを炒め、野菜を加えて炒める","カットトマトと水、コンソメを加えて15分煮込む"]},{"id":131,"category":"汁物","name":"あさりの味噌汁","tags":["健康"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"あさり","qty":200},{"name":"長ねぎ","qty":0.25},{"name":"味噌","qty":40},{"name":"だしの素","qty":5}],"steps":["あさりは塩水につけて砂抜きする","鍋に水とあさりを入れて煮立て、口が開いたらアクを取る","長ねぎを加え、味噌を溶き入れる"]},{"id":132,"category":"汁物","name":"しじみの味噌汁","tags":["健康"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"しじみ","qty":200},{"name":"味噌","qty":40},{"name":"だしの素","qty":5}],"steps":["しじみは塩水で砂抜きする","鍋に水としじみを入れて煮立て、アクを取る","味噌を溶き入れて完成"]},{"id":133,"category":"汁物","name":"なめこと豆腐の赤だし","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"なめこ","qty":1},{"name":"豆腐（絹）","qty":0.5},{"name":"みそ（赤）","qty":40},{"name":"だしの素","qty":10}],"steps":["鍋にだし汁を煮立てる","豆腐を角切りにして加え、なめこも加える","赤味噌を溶き入れて完成"]},{"id":134,"category":"汁物","name":"さつまいもの味噌汁","tags":["健康","節約"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"さつまいも","qty":1},{"name":"長ねぎ","qty":0.25},{"name":"味噌","qty":40},{"name":"だしの素","qty":10}],"steps":["さつまいもを輪切りにする","だし汁でさつまいもを柔らかくなるまで煮る","長ねぎを加え、味噌を溶き入れる"]},{"id":135,"category":"汁物","name":"かぼちゃの味噌汁","tags":["健康"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"かぼちゃ","qty":0.5},{"name":"玉ねぎ","qty":0.5},{"name":"味噌","qty":40},{"name":"だしの素","qty":10}],"steps":["かぼちゃを一口大、玉ねぎを薄切りにする","だし汁で柔らかくなるまで煮る","味噌を溶き入れて完成"]},{"id":136,"category":"汁物","name":"オクラのスープ","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"オクラ","qty":4},{"name":"豆腐（絹）","qty":0.5},{"name":"鶏ガラスープの素","qty":8},{"name":"ごま油","qty":5}],"steps":["オクラをうぶ毛を取って小口切りにする","鍋に水と鶏ガラスープの素を煮立て、豆腐とオクラを加える","ごま油を回しかけて完成"]},{"id":137,"category":"汁物","name":"ニラ玉スープ","tags":["節約","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"ニラ","qty":0.5},{"name":"卵","qty":1},{"name":"鶏ガラスープの素","qty":8},{"name":"ごま油","qty":5}],"steps":["鍋に水と鶏ガラスープの素を煮立てる","ニラを加え、溶き卵を細く流し入れる","ごま油を回しかけて完成"]},{"id":138,"category":"汁物","name":"酸辣湯（サンラータン）","tags":["がっつり"],"mainCategory":"","cookingTime":20,"ingredients":[{"name":"豚こま切れ","qty":100},{"name":"豆腐（絹）","qty":0.5},{"name":"卵","qty":1},{"name":"しいたけ","qty":1},{"name":"長ねぎ","qty":0.25},{"name":"鶏ガラスープの素","qty":10},{"name":"酢","qty":30},{"name":"片栗粉","qty":10},{"name":"ごま油","qty":5}],"steps":["豚こま・しいたけ・長ねぎ・豆腐を食べやすく切る","鍋に水と鶏ガラスープの素、豚肉を入れて煮る","しいたけ・豆腐・長ねぎを加え、酢を加える","溶き卵を流し入れ、水溶き片栗粉でとろみをつける","一味唐辛子とごま油で仕上げる"]},{"id":139,"category":"汁物","name":"わかめスープ","tags":["時短","健康"],"mainCategory":"","cookingTime":8,"ingredients":[{"name":"わかめ（乾燥）","qty":5},{"name":"長ねぎ","qty":0.25},{"name":"鶏ガラスープの素","qty":8},{"name":"ごま油","qty":5},{"name":"いりごま","qty":5}],"steps":["鍋に水と鶏ガラスープの素を煮立てる","乾燥わかめと長ねぎを加える","ごま油といりごまを加えて完成"]},{"id":140,"category":"汁物","name":"クラムチャウダー","tags":["がっつり"],"mainCategory":"","cookingTime":25,"ingredients":[{"name":"あさり","qty":200},{"name":"玉ねぎ","qty":1},{"name":"じゃがいも","qty":1},{"name":"にんじん","qty":0.5},{"name":"ベーコン","qty":50},{"name":"牛乳","qty":300},{"name":"バター","qty":20},{"name":"小麦粉","qty":20}],"steps":["玉ねぎ・じゃがいも・にんじん・ベーコンを角切りにする","バターでベーコンと野菜を炒め、小麦粉を加えて炒める","水とあさりを加えて野菜が柔らかくなるまで煮る","牛乳を加えて温め、塩で味を整える"]},{"id":141,"category":"汁物","name":"パンプキンスープ","tags":["健康"],"mainCategory":"","cookingTime":25,"ingredients":[{"name":"かぼちゃ","qty":0.5},{"name":"玉ねぎ","qty":0.5},{"name":"牛乳","qty":300},{"name":"バター","qty":15},{"name":"コンソメ","qty":1},{"name":"塩","qty":3}],"steps":["かぼちゃと玉ねぎを切る","バターで玉ねぎを炒め、かぼちゃと水・コンソメを加えて煮る","柔らかくなったら潰し、牛乳を加えて温める","塩で味を整える"]},{"id":142,"category":"汁物","name":"ポトフ","tags":["健康","定番"],"mainCategory":"","cookingTime":35,"ingredients":[{"name":"ソーセージ","qty":4},{"name":"キャベツ","qty":0.25},{"name":"にんじん","qty":1},{"name":"じゃがいも","qty":2},{"name":"玉ねぎ","qty":1},{"name":"コンソメ","qty":2},{"name":"塩","qty":3}],"steps":["キャベツ・にんじん・じゃがいも・玉ねぎを大きめに切る","鍋にソーセージと野菜、水・コンソメを入れる","弱火で30分ほど煮込む","塩で味を整える"]},{"id":143,"category":"汁物","name":"トマトスープ","tags":["健康","時短"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"トマト","qty":2},{"name":"玉ねぎ","qty":0.5},{"name":"ベーコン","qty":50},{"name":"コンソメ","qty":2},{"name":"オリーブオイル","qty":10}],"steps":["トマトと玉ねぎを切り、ベーコンも切る","オリーブオイルでベーコンと玉ねぎを炒める","トマトと水・コンソメを加えて10分煮込む"]},{"id":144,"category":"汁物","name":"きのこのコンソメスープ","tags":["健康","時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"しめじ","qty":0.5},{"name":"まいたけ","qty":0.5},{"name":"玉ねぎ","qty":0.5},{"name":"コンソメ","qty":2},{"name":"塩","qty":3}],"steps":["しめじ・まいたけの石づきを取り、玉ねぎは薄切りにする","鍋に水・コンソメ・玉ねぎを入れて煮立てる","きのこを加え、塩で味を整える"]},{"id":145,"category":"汁物","name":"ガスパチョ風","tags":["時短"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"トマト","qty":3},{"name":"きゅうり","qty":1},{"name":"玉ねぎ","qty":0.25},{"name":"にんにく","qty":1},{"name":"オリーブオイル","qty":15},{"name":"塩","qty":3}],"steps":["トマト・きゅうり・玉ねぎ・にんにくを大まかに刻む","ミキサーにかけてピューレ状にする","オリーブオイルと塩を加え、冷蔵庫で冷やす"]},{"id":146,"category":"汁物","name":"冷や汁","tags":["時短","節約"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"豆腐（絹）","qty":0.5},{"name":"きゅうり","qty":1},{"name":"みょうが","qty":2},{"name":"大葉","qty":5},{"name":"味噌","qty":40},{"name":"すりごま","qty":15},{"name":"だしの素","qty":5}],"steps":["豆腐を粗くつぶし、きゅうりを薄切り、みょうがと大葉を刻む","すりごまと味噌、だしの素を合わせ、冷水で溶く","具材を加えて混ぜ、冷蔵庫で冷やす"]},{"id":147,"category":"汁物","name":"にゅうめん","tags":["時短"],"mainCategory":"","cookingTime":15,"ingredients":[{"name":"そうめん","qty":100},{"name":"油揚げ","qty":1},{"name":"長ねぎ","qty":0.25},{"name":"白だし","qty":40}],"steps":["そうめんを表示通り茹で、ザルに上げる","鍋に白だしと水を煮立てる","油揚げと長ねぎを加え、そうめんを温めて器に盛る"]},{"id":148,"category":"汁物","name":"春雨スープ","tags":["時短","健康"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"春雨","qty":30},{"name":"にんじん","qty":0.25},{"name":"長ねぎ","qty":0.25},{"name":"鶏ガラスープの素","qty":10},{"name":"ごま油","qty":5}],"steps":["春雨を水で戻して食べやすく切る","鍋に水と鶏ガラスープの素を煮立て、にんじんと長ねぎを加える","春雨を加え、ごま油で仕上げる"]},{"id":149,"category":"汁物","name":"里芋とにんじんの味噌汁","tags":["健康"],"mainCategory":"","cookingTime":20,"ingredients":[{"name":"里芋","qty":3},{"name":"にんじん","qty":0.5},{"name":"味噌","qty":40},{"name":"だしの素","qty":10}],"steps":["里芋とにんじんを食べやすく切る","だし汁で柔らかくなるまで煮る","味噌を溶き入れて完成"]},{"id":150,"category":"汁物","name":"かきたま汁","tags":["時短","節約"],"mainCategory":"","cookingTime":10,"ingredients":[{"name":"卵","qty":2},{"name":"長ねぎ","qty":0.25},{"name":"白だし","qty":30},{"name":"片栗粉","qty":5}],"steps":["鍋に白だしと水を煮立てる","水溶き片栗粉でとろみをつける","溶き卵を細く流し入れ、ふんわりまとまったら長ねぎを加える"]}]};
+
+// ===========================================
+// けんちゃんのセリフ集
+// ===========================================
+const KENCHAN = {
+  // 設定画面の挨拶（読み込み時にランダム表示）
+  greet: [
+    'やあ、けんちゃんだよ。今日もよろしくね！',
+    'はろー！けんちゃん、出番待ってたよ',
+    '今日はどんな献立にしようか〜',
+    'おっ、来てくれたんだね。何作ろっか？',
+    'けんちゃん、腕がなるぞ〜',
+    '今日も一緒に献立考えよう！',
+    '家族の笑顔のために、頑張るよ！',
+  ],
+  // 「献立を作る」直後のトースト
+  generating: [
+    'よーし、まかせて！',
+    '腕によりをかけるよ〜',
+    '30日分、考えちゃうよ！',
+    '献立、できたよ〜！',
+    'どう？気に入った？',
+    'けんちゃんの自信作だよ！',
+    '今月もいい感じにできた！',
+  ],
+  // 作り直し時
+  regenerating: [
+    'もう一回いってみよう！',
+    '次はもっと良くするよ',
+    '別のパターン、見てみて',
+    'おっ、別の気分だったか〜',
+    'よーし、やり直し！',
+  ],
+  // 予算内に収まったとき
+  budgetOk: [
+    'よし、予算ぴったり！',
+    'お財布にやさしくいけたよ',
+    '節約モードで頑張った〜',
+  ],
+  // 予算オーバー
+  budgetOver: [
+    'うっ、ちょっとお高めだったね…',
+    '今月はいい食材が多いんだよ〜',
+    '「予算内に調整」ボタン、使ってみて？',
+    'ちょっと贅沢な月になっちゃった!',
+  ],
+  // 予算調整成功
+  adjusted: [
+    'なんとか収まったよ〜！',
+    'ふぅ、調整できた!',
+    'これで一安心だね',
+  ],
+  // 予算調整失敗
+  adjustFail: [
+    'これ以上は下げられないよ〜',
+    'うーん、ここまでが限界かな',
+    '料理を増やすか、予算を見直してみて？',
+  ],
+  // 空状態（カレンダー未生成）
+  empty: [
+    'けんちゃん、出番待ってます！',
+    'まずは設定から始めよう',
+    '献立、作ろうよ〜',
+  ],
+  // 買い物リスト空状態
+  emptyShopping: [
+    '献立ができたら、買い物リストも作るよ！',
+  ],
+  // 1日差し替え
+  daySwap: [
+    'はい、差し替えたよ！',
+    '気分転換も大事だよね',
+    'こっちの方が良さそう？',
+  ],
+  // 価格変更
+  priceChange: [
+    '値段、覚えとくよ〜',
+    'お買い物マスター見習いだね',
+    '近所の値段、教えてくれてありがと！',
+  ],
+  // 価格リセット
+  priceReset: [
+    '元に戻したよ',
+  ],
+  // 料理追加
+  dishAdded: [
+    'お、新メニュー登場！',
+    '献立の引き出しが増えたね',
+    'けんちゃんも勉強になります〜',
+  ],
+  // 料理更新
+  dishUpdated: [
+    'アップデート完了!',
+    '改良版、覚えたよ',
+  ],
+  // 料理削除
+  dishDeleted: [
+    'さよなら〜',
+    '今までありがとう',
+  ],
+  // 料理マスターからのコメント（ランダムでカレンダー画面に出る）
+  commentary: [
+    '今月、お肉ばっかりじゃない？',
+    '魚の日、ちゃんとあるよ！',
+    '季節の野菜、入れたよ〜',
+    '時短メニューも混ぜてみた',
+    'バランスよく組めたかな〜',
+  ],
+};
+
+function kenSay(category) {
+  const lines = KENCHAN[category];
+  if (!lines || lines.length === 0) return '';
+  return lines[Math.floor(Math.random() * lines.length)];
+}
+
+// 吹き出し更新（一定時間後にランダムでセリフ変更）
+let _bubbleTimer = null;
+function setKenBubble(text) {
+  const bubble = document.getElementById('kenBubble');
+  const textEl = document.getElementById('kenBubbleText');
+  if (!bubble || !textEl) return;
+  // 一旦消してから出す（再アニメーション用）
+  bubble.classList.remove('is-shown');
+  setTimeout(() => {
+    textEl.textContent = text;
+    bubble.classList.add('is-shown');
+  }, 200);
+}
+
+function setKenBubbleByCategory(category) {
+  setKenBubble(kenSay(category));
+}
+
+function startKenBubbleRotation() {
+  // ランダム間隔で吹き出しを更新
+  if (_bubbleTimer) clearTimeout(_bubbleTimer);
+  const next = () => {
+    // 状態に応じてカテゴリを選ぶ
+    const category = State.plan ? 'commentary' : 'greet';
+    setKenBubbleByCategory(category);
+    // 12〜20秒に1回更新
+    _bubbleTimer = setTimeout(next, 12000 + Math.random() * 8000);
+  };
+  next();
+}
+
+// ===========================================
+// Storage
+// ===========================================
+const STORAGE_KEY = 'menuToolState_v2';
+const Storage = {
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  },
+  save(state) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch { /* ignore */ }
+  }
+};
+
+// ===========================================
+// State
+// ===========================================
+const initialState = Storage.load() || {};
+const State = {
+  budget: initialState.budget ?? 60000,
+  adult: initialState.adult ?? 2,
+  teen: initialState.teen ?? 0,
+  child: initialState.child ?? 0,
+  preschool: initialState.preschool ?? 0,
+  topic: initialState.topic ?? '定番',
+  startDate: initialState.startDate ?? new Date().toISOString().slice(0, 10),
+  autoAdjust: initialState.autoAdjust ?? false,
+  priceOverrides: initialState.priceOverrides ?? {},
+  // user-added/edited dishes
+  customDishes: initialState.customDishes ?? [],
+  // overrides for built-in dishes (id -> partial dish)
+  dishOverrides: initialState.dishOverrides ?? {},
+  // deleted built-in dish IDs
+  deletedDishes: initialState.deletedDishes ?? [],
+  // generated plan (array of {day, mainId, sideId, soupId})
+  plan: initialState.plan ?? null,
+  topicAtGen: initialState.topicAtGen ?? '定番',
+};
+
+function persist() {
+  Storage.save({
+    budget: State.budget,
+    adult: State.adult,
+    teen: State.teen,
+    child: State.child,
+    preschool: State.preschool,
+    topic: State.topic,
+    startDate: State.startDate,
+    autoAdjust: State.autoAdjust,
+    priceOverrides: State.priceOverrides,
+    customDishes: State.customDishes,
+    dishOverrides: State.dishOverrides,
+    deletedDishes: State.deletedDishes,
+    plan: State.plan,
+    topicAtGen: State.topicAtGen,
+  });
+}
+
+// ===========================================
+// Effective dish data (built-in + overrides + custom)
+// ===========================================
+function getAllDishes() {
+  const builtIn = DATA.dishes
+    .filter(d => !State.deletedDishes.includes(d.id))
+    .map(d => {
+      const ov = State.dishOverrides[d.id];
+      return ov ? { ...d, ...ov } : d;
+    });
+  return [...builtIn, ...State.customDishes];
+}
+
+function getDishById(id) {
+  return getAllDishes().find(d => d.id === id);
+}
+
+// ===========================================
+// Computed
+// ===========================================
+function getPersonFactor() {
+  return State.adult + State.teen + State.child * 0.7 + State.preschool * 0.5;
+}
+
+function getIngredientPrice(name) {
+  if (State.priceOverrides[name] !== undefined) return State.priceOverrides[name];
+  const found = DATA.ingredients.find(i => i.name === name);
+  return found ? found.price : 0;
+}
+
+function getIngredientUnitQty(name) {
+  const found = DATA.ingredients.find(i => i.name === name);
+  return found ? found.unitQty : 1;
+}
+
+function getIngredientUnit(name) {
+  const found = DATA.ingredients.find(i => i.name === name);
+  return found ? found.unit : '';
+}
+
+function getDishCost(dish) {
+  let total = 0;
+  for (const ing of dish.ingredients) {
+    const price = getIngredientPrice(ing.name);
+    const unitQty = getIngredientUnitQty(ing.name);
+    if (unitQty > 0) total += price / unitQty * ing.qty;
+  }
+  return Math.round(total);
+}
+
+// ===========================================
+// Generation logic
+// ===========================================
+function hasTag(dish, tag) {
+  return dish.tags && dish.tags.includes(tag);
+}
+
+function weightedChoice(candidates, weights) {
+  if (candidates.length === 0) return null;
+  const total = weights.reduce((a, b) => a + b, 0);
+  if (total <= 0) return candidates[Math.floor(Math.random() * candidates.length)];
+  let r = Math.random() * total;
+  for (let i = 0; i < candidates.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return candidates[i];
+  }
+  return candidates[candidates.length - 1];
+}
+
+function selectDish(pool, topic, usedCount, prevMainCat, maxRepeat = 2, topicWeight = 3.0) {
+  let candidates = pool.filter(d => (usedCount[d.name] || 0) < maxRepeat);
+  if (prevMainCat) {
+    const filtered = candidates.filter(d => d.mainCategory !== prevMainCat);
+    if (filtered.length > 0) candidates = filtered;
+  }
+  if (candidates.length === 0) {
+    candidates = pool.filter(d => (usedCount[d.name] || 0) < maxRepeat + 1);
+    if (candidates.length === 0) candidates = [...pool];
+  }
+  const weights = candidates.map(d => hasTag(d, topic) ? topicWeight : 1.0);
+  return weightedChoice(candidates, weights);
+}
+
+function generatePlan() {
+  const dishes = getAllDishes();
+  const mainPool = dishes.filter(d => d.category === '主菜');
+  const sidePool = dishes.filter(d => d.category === '副菜');
+  const soupPool = dishes.filter(d => d.category === '汁物');
+
+  if (mainPool.length === 0 || sidePool.length === 0 || soupPool.length === 0) {
+    showToast('主菜・副菜・汁物のいずれかが0品です');
+    return;
+  }
+
+  const usedCount = {};
+  const plan = [];
+  let prevMainCat = null;
+
+  for (let day = 0; day < 30; day++) {
+    const main = selectDish(mainPool, State.topic, usedCount, prevMainCat);
+    usedCount[main.name] = (usedCount[main.name] || 0) + 1;
+    prevMainCat = main.mainCategory;
+    const side = selectDish(sidePool, State.topic, usedCount, null);
+    usedCount[side.name] = (usedCount[side.name] || 0) + 1;
+    const soup = selectDish(soupPool, State.topic, usedCount, null);
+    usedCount[soup.name] = (usedCount[soup.name] || 0) + 1;
+    plan.push({ day: day + 1, mainId: main.id, sideId: side.id, soupId: soup.id });
+  }
+
+  State.plan = plan;
+  State.topicAtGen = State.topic;
+  if (State.autoAdjust) adjustToBudget(false);
+  persist();
+}
+
+// ===========================================
+// Budget adjustment
+// ===========================================
+function calcMonthTotal() {
+  if (!State.plan) return 0;
+  const factor = getPersonFactor();
+  let total = 0;
+  for (const entry of State.plan) {
+    const m = getDishById(entry.mainId);
+    const s = getDishById(entry.sideId);
+    const u = getDishById(entry.soupId);
+    if (m) total += getDishCost(m);
+    if (s) total += getDishCost(s);
+    if (u) total += getDishCost(u);
+  }
+  return Math.round(total * factor / 4);
+}
+
+function adjustToBudget(showFeedback = true) {
+  if (!State.plan) return;
+  const dishes = getAllDishes();
+  const mainPool = dishes.filter(d => d.category === '主菜');
+
+  let iterations = 0;
+  const maxIter = 50;
+
+  while (iterations < maxIter) {
+    const total = calcMonthTotal();
+    if (total <= State.budget) break;
+
+    // find the most expensive day's main dish
+    let worstDayIdx = -1;
+    let worstCost = -1;
+    State.plan.forEach((entry, idx) => {
+      const main = getDishById(entry.mainId);
+      if (main) {
+        const cost = getDishCost(main);
+        if (cost > worstCost) {
+          worstCost = cost;
+          worstDayIdx = idx;
+        }
+      }
+    });
+
+    if (worstDayIdx === -1) break;
+
+    // find a cheaper alternative for that day
+    const currentMain = getDishById(State.plan[worstDayIdx].mainId);
+    const prevMainCat = worstDayIdx > 0 ? getDishById(State.plan[worstDayIdx - 1].mainId)?.mainCategory : null;
+    const nextMainCat = worstDayIdx < State.plan.length - 1 ? getDishById(State.plan[worstDayIdx + 1].mainId)?.mainCategory : null;
+
+    // count usage
+    const usedCount = {};
+    State.plan.forEach((e, i) => {
+      if (i === worstDayIdx) return;
+      const m = getDishById(e.mainId);
+      if (m) usedCount[m.name] = (usedCount[m.name] || 0) + 1;
+    });
+
+    const cheaper = mainPool
+      .filter(d => d.id !== currentMain?.id)
+      .filter(d => (usedCount[d.name] || 0) < 2)
+      .filter(d => d.mainCategory !== prevMainCat && d.mainCategory !== nextMainCat)
+      .map(d => ({ dish: d, cost: getDishCost(d) }))
+      .filter(x => x.cost < worstCost)
+      .sort((a, b) => a.cost - b.cost);
+
+    if (cheaper.length === 0) break;
+
+    // pick one of the cheapest few
+    const pickFrom = cheaper.slice(0, Math.min(5, cheaper.length));
+    const picked = pickFrom[Math.floor(Math.random() * pickFrom.length)].dish;
+    State.plan[worstDayIdx].mainId = picked.id;
+
+    iterations++;
+  }
+
+  persist();
+  if (showFeedback) {
+    const finalTotal = calcMonthTotal();
+    if (finalTotal <= State.budget) {
+      showToast(`${kenSay('adjusted')} （${formatYen(finalTotal)}）`);
+    } else {
+      showToast(`${kenSay('adjustFail')} （${formatYen(finalTotal)}）`);
+    }
+  }
+}
+
+// ===========================================
+// Rendering
+// ===========================================
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+function formatYen(n) {
+  return '¥' + Math.round(n).toLocaleString();
+}
+
+function renderCalendar() {
+  const container = document.getElementById('calendarContainer');
+  const summaryEl = document.getElementById('summary');
+  const toolbarEl = document.getElementById('calendarToolbar');
+
+  if (!State.plan) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">献</div>${kenSay('empty')}<div style="font-size: 0.8rem; margin-top: var(--space-sm); color: var(--ink-soft);">「設定」タブから献立を作ってね</div></div>`;
+    summaryEl.style.display = 'none';
+    toolbarEl.style.display = 'none';
+    return;
+  }
+
+  summaryEl.style.display = 'grid';
+  toolbarEl.style.display = 'flex';
+
+  const factor = getPersonFactor();
+  const startDate = new Date(State.startDate);
+
+  // Build entries: 30 days starting from startDate
+  const entries = State.plan.map((p, idx) => {
+    const date = new Date(startDate);
+    date.setDate(date.getDate() + idx);
+    return { date, plan: p };
+  });
+
+  // Determine month grid bounds
+  // Find first day to display (start of week containing startDate)
+  const first = new Date(startDate);
+  first.setDate(first.getDate() - first.getDay()); // Sunday of that week
+  // Find last day (Saturday after the 30th day)
+  const lastEntry = entries[entries.length - 1].date;
+  const last = new Date(lastEntry);
+  last.setDate(last.getDate() + (6 - last.getDay()));
+
+  // Total days in grid
+  const gridDays = Math.round((last - first) / 86400000) + 1;
+  const numWeeks = gridDays / 7;
+
+  // Build map: date string → entry
+  const entryMap = {};
+  entries.forEach(e => {
+    const key = e.date.toISOString().slice(0, 10);
+    entryMap[key] = e;
+  });
+
+  // Period label
+  const startStr = startDate.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
+  const endStr = entries[entries.length - 1].date.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric' });
+  document.getElementById('calendarPeriod').innerHTML = `${startStr} 〜 ${endStr}　<span class="topic-tag">${State.topicAtGen}</span>`;
+
+  // Build grid HTML
+  let totalAdjusted = 0;
+  let weekdayHtml = '';
+  WEEKDAYS.forEach((w, i) => {
+    const cls = i === 0 ? 'is-sun' : (i === 6 ? 'is-sat' : '');
+    weekdayHtml += `<div class="cal-weekday ${cls}">${w}</div>`;
+  });
+
+  let daysHtml = '';
+  for (let d = 0; d < gridDays; d++) {
+    const date = new Date(first);
+    date.setDate(date.getDate() + d);
+    const key = date.toISOString().slice(0, 10);
+    const entry = entryMap[key];
+    const weekday = date.getDay();
+    const numCls = weekday === 0 ? 'is-sun' : (weekday === 6 ? 'is-sat' : '');
+    const dayNum = date.getDate();
+
+    if (!entry) {
+      daysHtml += `<div class="cal-day is-other-month">
+        <div class="cal-day-header"><span class="cal-day-num ${numCls}">${dayNum}</span></div>
+      </div>`;
+      continue;
+    }
+
+    const main = getDishById(entry.plan.mainId);
+    const side = getDishById(entry.plan.sideId);
+    const soup = getDishById(entry.plan.soupId);
+    const dayCostRaw = (main ? getDishCost(main) : 0) + (side ? getDishCost(side) : 0) + (soup ? getDishCost(soup) : 0);
+    const dayCost = Math.round(dayCostRaw * factor / 4);
+    totalAdjusted += dayCost;
+
+    daysHtml += `
+      <div class="cal-day is-active" data-day-idx="${entries.indexOf(entry)}" data-weekday="${WEEKDAYS[weekday]}">
+        <div class="cal-day-header">
+          <span class="cal-day-num ${numCls}">${dayNum}</span>
+          <span class="cal-day-cost">${formatYen(dayCost)}</span>
+        </div>
+        <div class="cal-day-menu">
+          ${main ? `<div class="cal-menu-item is-main" data-dish-id="${main.id}" title="${main.name}">${main.name}</div>` : ''}
+          ${side ? `<div class="cal-menu-item is-side" data-dish-id="${side.id}" title="${side.name}">${side.name}</div>` : ''}
+          ${soup ? `<div class="cal-menu-item is-soup" data-dish-id="${soup.id}" title="${soup.name}">${soup.name}</div>` : ''}
+        </div>
+        <div class="cal-day-actions">
+          <button class="cal-swap-btn" data-day-idx="${entries.indexOf(entry)}" title="この日を作り直す">↻</button>
+        </div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = `<div class="calendar-grid" style="grid-template-rows: auto repeat(${numWeeks}, 1fr);">${weekdayHtml}${daysHtml}</div>`;
+
+  // bind menu item clicks → dish modal
+  container.querySelectorAll('.cal-menu-item').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showDishModal(parseInt(el.dataset.dishId));
+    });
+  });
+  // bind swap buttons
+  container.querySelectorAll('.cal-swap-btn').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showSwapModal(parseInt(el.dataset.dayIdx));
+    });
+  });
+
+  // summary
+  const diff = State.budget - totalAdjusted;
+  const diffClass = diff >= 0 ? 'is-ok' : 'is-warn';
+  const diffSign = diff >= 0 ? '残' : 'オーバー';
+
+  summaryEl.innerHTML = `
+    <div class="summary-item">
+      <div class="summary-label">月合計</div>
+      <div class="summary-value">${formatYen(totalAdjusted)}</div>
+      <div class="summary-sub">${factor.toFixed(1)}人分換算</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-label">予算</div>
+      <div class="summary-value">${formatYen(State.budget)}</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-label">差額</div>
+      <div class="summary-value ${diffClass}">${formatYen(Math.abs(diff))}</div>
+      <div class="summary-sub">${diffSign}</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-label">1日平均</div>
+      <div class="summary-value">${formatYen(totalAdjusted / 30)}</div>
+    </div>
+  `;
+
+  // show "予算内に調整" button if over budget
+  const adjustBtn = document.getElementById('adjustBtn');
+  adjustBtn.style.display = (diff < 0 && !State.autoAdjust) ? 'inline-flex' : 'none';
+}
+
+function showDishModal(dishId) {
+  const dish = getDishById(dishId);
+  if (!dish) return;
+
+  document.getElementById('modalTitle').textContent = dish.name;
+  document.getElementById('modalMeta').innerHTML =
+    `${dish.category}${dish.mainCategory ? '・' + dish.mainCategory : ''}${(dish.tags||[]).length ? '　' + dish.tags.join(' / ') : ''}`;
+
+  const factor = getPersonFactor();
+  const totalCost = getDishCost(dish);
+  const adjCost = Math.round(totalCost * factor / 4);
+
+  // ingredients
+  const ingrHtml = dish.ingredients.map(ing => {
+    const unit = getIngredientUnit(ing.name);
+    const qty = ing.qty * factor / 4;
+    const qtyStr = Math.round(qty * 10) / 10;
+    const price = getIngredientPrice(ing.name);
+    const unitQty = getIngredientUnitQty(ing.name);
+    const cost = unitQty > 0 ? Math.round(price / unitQty * ing.qty * factor / 4) : 0;
+    return `
+      <div class="ingr-row">
+        <div class="ingr-name">${ing.name}</div>
+        <div class="ingr-qty">${qtyStr} ${unit}</div>
+        <div class="ingr-price">${formatYen(cost)}</div>
+      </div>
+    `;
+  }).join('');
+
+  // recipe steps
+  const steps = dish.steps || [];
+  const stepsHtml = steps.length > 0
+    ? steps.map((step, idx) => `
+        <div class="step-row">
+          <div class="step-num">${idx + 1}</div>
+          <div class="step-text">${step}</div>
+        </div>
+      `).join('')
+    : '<div class="empty" style="padding: var(--space-lg) 0;">作り方は登録されていません</div>';
+
+  // top stats: time / cost / personFactor
+  const statsHtml = `
+    <div class="dish-stats">
+      <div class="dish-stat">
+        <div class="dish-stat-label">所要時間</div>
+        <div class="dish-stat-value">${dish.cookingTime}<span class="dish-stat-unit">分</span></div>
+      </div>
+      <div class="dish-stat">
+        <div class="dish-stat-label">原価</div>
+        <div class="dish-stat-value">${formatYen(adjCost)}</div>
+        <div class="dish-stat-sub">${factor.toFixed(1)}人分 / 4人前は${formatYen(totalCost)}</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('modalBody').innerHTML = `
+    ${statsHtml}
+    <div class="dish-section">
+      <h4 class="dish-section-title">食材（${factor.toFixed(1)}人分）</h4>
+      <div class="ingr-list">${ingrHtml}</div>
+    </div>
+    <div class="dish-section">
+      <h4 class="dish-section-title">作り方</h4>
+      <div class="step-list">${stepsHtml}</div>
+    </div>
+  `;
+  document.getElementById('modal').classList.add('is-open');
+  // scroll modal to top
+  document.getElementById('modal').querySelector('.modal').scrollTop = 0;
+}
+
+// ===========================================
+// Swap modal (replace one day's main/side/soup)
+// ===========================================
+let swapContext = null;
+let swapCategoryFilter = null;
+
+function showSwapModal(dayIdx) {
+  swapContext = { dayIdx };
+  const entry = State.plan[dayIdx];
+  const startDate = new Date(State.startDate);
+  startDate.setDate(startDate.getDate() + dayIdx);
+  document.getElementById('swapMeta').textContent =
+    `${startDate.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' })} の料理を選び直します`;
+
+  // initial filter: 主菜
+  swapCategoryFilter = '主菜';
+  renderSwapFilter();
+  renderSwapList();
+  document.getElementById('swapModal').classList.add('is-open');
+}
+
+function renderSwapFilter() {
+  const cats = ['主菜', '副菜', '汁物'];
+  document.getElementById('swapFilter').innerHTML = cats.map(c =>
+    `<button class="filter-chip ${c === swapCategoryFilter ? 'is-active' : ''}" data-cat="${c}">${c}</button>`
+  ).join('');
+  document.querySelectorAll('#swapFilter .filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      swapCategoryFilter = chip.dataset.cat;
+      renderSwapFilter();
+      renderSwapList();
+    });
+  });
+}
+
+function renderSwapList() {
+  const dishes = getAllDishes().filter(d => d.category === swapCategoryFilter);
+  const container = document.getElementById('swapList');
+  // sort by cost
+  const sorted = dishes.slice().sort((a, b) => getDishCost(a) - getDishCost(b));
+  container.innerHTML = sorted.map(d => `
+    <button class="swap-item" data-dish-id="${d.id}">
+      <div>
+        <div class="swap-name">${d.name}</div>
+        <div class="swap-meta">${d.cookingTime}分${(d.tags||[]).length ? '　' + d.tags.join(' / ') : ''}${d.mainCategory ? '　' + d.mainCategory : ''}</div>
+      </div>
+      <div class="swap-cost">${formatYen(getDishCost(d))}</div>
+    </button>
+  `).join('');
+  container.querySelectorAll('.swap-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const dishId = parseInt(btn.dataset.dishId);
+      const dish = getDishById(dishId);
+      const targetField = dish.category === '主菜' ? 'mainId' : (dish.category === '副菜' ? 'sideId' : 'soupId');
+      State.plan[swapContext.dayIdx][targetField] = dishId;
+      persist();
+      renderCalendar();
+      renderShoppingList();
+      document.getElementById('swapModal').classList.remove('is-open');
+      showToast(kenSay('daySwap'));
+    });
+  });
+}
+
+// ===========================================
+// Shopping list
+// ===========================================
+function renderShoppingList() {
+  const container = document.getElementById('shoppingList');
+  if (!State.plan) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">献</div>${kenSay('emptyShopping')}</div>`;
+    return;
+  }
+
+  const factor = getPersonFactor();
+  const weeks = [
+    { label: '1週目', range: [0, 7] },
+    { label: '2週目', range: [7, 14] },
+    { label: '3週目', range: [14, 21] },
+    { label: '4週目', range: [21, 28] },
+    { label: '5週目', range: [28, 30] },
+  ];
+
+  const html = weeks.map(week => {
+    const totals = {};
+    const subtotals = {};
+
+    for (let i = week.range[0]; i < week.range[1] && i < State.plan.length; i++) {
+      const entry = State.plan[i];
+      [getDishById(entry.mainId), getDishById(entry.sideId), getDishById(entry.soupId)].forEach(dish => {
+        if (!dish) return;
+        dish.ingredients.forEach(ing => {
+          const qty = ing.qty * factor / 4;
+          totals[ing.name] = (totals[ing.name] || 0) + qty;
+          const price = getIngredientPrice(ing.name);
+          const unitQty = getIngredientUnitQty(ing.name);
+          if (unitQty > 0) {
+            subtotals[ing.name] = (subtotals[ing.name] || 0) + price / unitQty * qty;
+          }
+        });
+      });
+    }
+
+    if (Object.keys(totals).length === 0) return '';
+
+    const sortedNames = Object.keys(totals).sort((a, b) => {
+      const ai = DATA.ingredients.findIndex(i => i.name === a);
+      const bi = DATA.ingredients.findIndex(i => i.name === b);
+      if (ai === -1 && bi === -1) return a.localeCompare(b);
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    });
+
+    let weekTotal = 0;
+    let lastCategory = '';
+    const rows = sortedNames.map(name => {
+      const ing = DATA.ingredients.find(i => i.name === name);
+      const cat = ing ? ing.category : 'その他';
+      const unit = ing ? ing.unit : '';
+      const qty = Math.round(totals[name] * 10) / 10;
+      const cost = Math.round(subtotals[name] || 0);
+      weekTotal += cost;
+      const showCategoryHeader = cat !== lastCategory;
+      lastCategory = cat;
+      return `
+        ${showCategoryHeader ? `<div class="ingr-row" style="border-bottom: 1px solid var(--line); padding-top: var(--space-md);"><div class="ingr-name" style="font-size: 0.7rem; color: var(--ink-soft); letter-spacing: 0.18em; text-transform: uppercase;">${cat}</div><div></div><div></div></div>` : ''}
+        <div class="ingr-row">
+          <div class="ingr-name">${name}</div>
+          <div class="ingr-qty">${qty} ${unit}</div>
+          <div class="ingr-price">${formatYen(cost)}</div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div style="margin-bottom: var(--space-2xl);">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: var(--space-sm); border-bottom: 1px solid var(--line); margin-bottom: var(--space-sm);">
+          <h3 style="font-family: var(--font-serif); font-weight: 400; font-size: 1.1rem; letter-spacing: 0.06em;">${week.label}</h3>
+          <div style="font-size: 0.85rem; color: var(--ink-mid);">合計 ${formatYen(weekTotal)}</div>
+        </div>
+        <div class="ingr-list">${rows}</div>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = html;
+}
+
+// ===========================================
+// Ingredient editor
+// ===========================================
+function renderIngredients(filterCategory = null) {
+  const container = document.getElementById('ingrList');
+  const list = filterCategory
+    ? DATA.ingredients.filter(i => i.category === filterCategory)
+    : DATA.ingredients;
+
+  container.innerHTML = list.map(ing => {
+    const overridden = State.priceOverrides[ing.name] !== undefined;
+    const price = overridden ? State.priceOverrides[ing.name] : ing.price;
+    return `
+      <div class="data-row ingr-grid">
+        <div style="font-size: 0.75rem; color: var(--ink-soft); letter-spacing: 0.1em;">${ing.category}</div>
+        <div>${ing.name}${ing.note ? `<span style="font-size: 0.75rem; color: var(--ink-soft); margin-left: 8px;">${ing.note}</span>` : ''}</div>
+        <div style="font-size: 0.85rem; color: var(--ink-mid);">${ing.unitQty} ${ing.unit}</div>
+        <div style="display: flex; align-items: center; gap: var(--space-sm); justify-content: flex-end;">
+          <input type="number" class="price-input" data-name="${ing.name}" value="${price}" min="0">
+        </div>
+        <div style="text-align: center;">
+          ${overridden ? `<button class="icon-btn" data-reset="${ing.name}" title="元に戻す">⟲</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.price-input').forEach(input => {
+    input.addEventListener('change', () => {
+      const name = input.dataset.name;
+      const value = parseFloat(input.value);
+      const original = DATA.ingredients.find(i => i.name === name);
+      if (value === original.price || isNaN(value)) {
+        delete State.priceOverrides[name];
+      } else {
+        State.priceOverrides[name] = value;
+        // 別の食材から連続変更したときに毎回トースト出ないよう、debounce ぎみに
+        clearTimeout(window._priceToastTimer);
+        window._priceToastTimer = setTimeout(() => showToast(kenSay('priceChange')), 300);
+      }
+      persist();
+      renderIngredients(filterCategory);
+      if (State.plan) { renderCalendar(); renderShoppingList(); }
+    });
+  });
+  container.querySelectorAll('[data-reset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      delete State.priceOverrides[btn.dataset.reset];
+      persist();
+      renderIngredients(filterCategory);
+      if (State.plan) { renderCalendar(); renderShoppingList(); }
+      showToast(kenSay('priceReset'));
+    });
+  });
+}
+
+function renderIngrFilter() {
+  const cats = [...new Set(DATA.ingredients.map(i => i.category))];
+  const container = document.getElementById('ingrFilter');
+  container.innerHTML = `
+    <button class="filter-chip is-active" data-cat="">すべて</button>
+    ${cats.map(c => `<button class="filter-chip" data-cat="${c}">${c}</button>`).join('')}
+  `;
+  container.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      container.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('is-active'));
+      chip.classList.add('is-active');
+      renderIngredients(chip.dataset.cat || null);
+    });
+  });
+}
+
+// ===========================================
+// Dish list & editor
+// ===========================================
+function renderDishes(filterCategory = null) {
+  const container = document.getElementById('dishList');
+  const all = getAllDishes();
+  const list = filterCategory ? all.filter(d => d.category === filterCategory) : all;
+
+  container.innerHTML = list.map(dish => {
+    const cost = getDishCost(dish);
+    const isCustom = dish.id >= 100000; // user-added IDs start from 100000
+    const isOverridden = State.dishOverrides[dish.id] !== undefined;
+    const badge = isCustom ? '<span style="font-size: 0.7rem; color: var(--accent); margin-left: 8px;">●追加</span>' :
+                  isOverridden ? '<span style="font-size: 0.7rem; color: var(--accent); margin-left: 8px;">●編集済</span>' : '';
+    return `
+      <div class="data-row dish-grid" data-dish-id="${dish.id}" style="cursor: pointer;">
+        <div style="font-size: 0.75rem; color: var(--ink-soft); letter-spacing: 0.1em;">${dish.category}${dish.mainCategory ? '・' + dish.mainCategory : ''}</div>
+        <div>${dish.name}${badge}${(dish.tags||[]).length ? `<span style="font-size: 0.75rem; color: var(--ink-soft); margin-left: 8px;">${dish.tags.join('・')}</span>` : ''}</div>
+        <div style="font-size: 0.85rem; color: var(--ink-mid);">${dish.cookingTime}分</div>
+        <div style="font-size: 0.9rem; font-variant-numeric: tabular-nums; text-align: right;">${formatYen(cost)}</div>
+        <div style="display: flex; gap: 2px; justify-content: flex-end;">
+          <button class="icon-btn" data-edit="${dish.id}" title="編集">✎</button>
+          <button class="icon-btn is-danger" data-del="${dish.id}" title="削除">×</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.data-row').forEach(row => {
+    row.addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON') return;
+      showDishModal(parseInt(row.dataset.dishId));
+    });
+  });
+  container.querySelectorAll('[data-edit]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openDishEditor(parseInt(btn.dataset.edit));
+    });
+  });
+  container.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteDish(parseInt(btn.dataset.del));
+    });
+  });
+}
+
+function renderDishFilter() {
+  const cats = ['主菜', '副菜', '汁物'];
+  const container = document.getElementById('dishFilter');
+  container.innerHTML = `
+    <button class="filter-chip is-active" data-cat="">すべて</button>
+    ${cats.map(c => `<button class="filter-chip" data-cat="${c}">${c}</button>`).join('')}
+  `;
+  container.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      container.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('is-active'));
+      chip.classList.add('is-active');
+      renderDishes(chip.dataset.cat || null);
+    });
+  });
+}
+
+function deleteDish(dishId) {
+  const dish = getDishById(dishId);
+  if (!dish) return;
+  if (!confirm(`「${dish.name}」を削除しますか？`)) return;
+  if (dishId >= 100000) {
+    // custom dish
+    State.customDishes = State.customDishes.filter(d => d.id !== dishId);
+  } else {
+    // built-in: mark as deleted
+    if (!State.deletedDishes.includes(dishId)) State.deletedDishes.push(dishId);
+  }
+  persist();
+  renderDishes();
+  showToast(kenSay('dishDeleted'));
+}
+
+// Dish editor
+let editingDishId = null;
+let editingIngredients = [];
+let editingSteps = [];
+
+function openDishEditor(dishId = null) {
+  editingDishId = dishId;
+  let dish;
+  if (dishId === null) {
+    // new
+    dish = {
+      category: '主菜',
+      name: '',
+      tags: [],
+      mainCategory: 'その他',
+      cookingTime: 20,
+      ingredients: [],
+      steps: [],
+    };
+    document.getElementById('dishEditTitle').textContent = '料理を追加';
+  } else {
+    dish = getDishById(dishId);
+    document.getElementById('dishEditTitle').textContent = '料理を編集';
+  }
+
+  editingIngredients = dish.ingredients.map(i => ({ ...i }));
+  editingSteps = (dish.steps || []).slice();
+
+  const allTags = ['定番', '健康', 'がっつり', '時短', '節約'];
+  const mainCats = ['鶏', '豚', '牛', 'ひき肉', '魚', '魚介', '麺', '卵豆腐', 'その他'];
+  const ingredientNames = DATA.ingredients.map(i => i.name);
+
+  document.getElementById('dishEditForm').innerHTML = `
+    <div>
+      <label>料理名</label>
+      <input type="text" id="dish-name" value="${dish.name}" placeholder="例：豚の生姜焼き">
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-md);">
+      <div>
+        <label>区分</label>
+        <select id="dish-category">
+          ${['主菜','副菜','汁物'].map(c => `<option value="${c}" ${c===dish.category?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label>メイン食材</label>
+        <select id="dish-mainCat">
+          ${mainCats.map(c => `<option value="${c}" ${c===dish.mainCategory?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label>調理時間（分）</label>
+        <input type="number" id="dish-time" value="${dish.cookingTime}" min="1">
+      </div>
+    </div>
+    <div>
+      <label>タグ</label>
+      <div class="tag-checks">
+        ${allTags.map(t => `
+          <label class="tag-check ${dish.tags.includes(t)?'is-checked':''}">
+            <input type="checkbox" value="${t}" ${dish.tags.includes(t)?'checked':''}> ${t}
+          </label>
+        `).join('')}
+      </div>
+    </div>
+    <div>
+      <label>食材（4人前）</label>
+      <div id="ingr-edit-list"></div>
+      <button class="btn btn--ghost btn--small" id="add-ingr-btn" type="button" style="margin-top: var(--space-sm);">＋ 食材を追加</button>
+    </div>
+    <div>
+      <label>作り方</label>
+      <div id="step-edit-list"></div>
+      <button class="btn btn--ghost btn--small" id="add-step-btn" type="button" style="margin-top: var(--space-sm);">＋ 手順を追加</button>
+    </div>
+    <datalist id="ingredient-options">
+      ${ingredientNames.map(n => `<option value="${n}">`).join('')}
+    </datalist>
+  `;
+
+  // tag toggles
+  document.querySelectorAll('.tag-check').forEach(label => {
+    label.addEventListener('click', (e) => {
+      e.preventDefault();
+      const cb = label.querySelector('input');
+      cb.checked = !cb.checked;
+      label.classList.toggle('is-checked', cb.checked);
+    });
+  });
+
+  renderIngrEditList();
+  document.getElementById('add-ingr-btn').addEventListener('click', () => {
+    editingIngredients.push({ name: '', qty: 0 });
+    renderIngrEditList();
+  });
+
+  renderStepEditList();
+  document.getElementById('add-step-btn').addEventListener('click', () => {
+    editingSteps.push('');
+    renderStepEditList();
+  });
+
+  document.getElementById('dishEditModal').classList.add('is-open');
+}
+
+function renderStepEditList() {
+  const container = document.getElementById('step-edit-list');
+  container.innerHTML = editingSteps.map((step, idx) => `
+    <div class="step-edit-row">
+      <div class="step-num">${idx + 1}</div>
+      <textarea class="step-text-input" data-idx="${idx}" rows="2" placeholder="手順を入力">${step}</textarea>
+      <button class="icon-btn is-danger" data-rm-step="${idx}" type="button">×</button>
+    </div>
+  `).join('');
+  container.querySelectorAll('.step-text-input').forEach(input => {
+    input.addEventListener('change', () => {
+      editingSteps[parseInt(input.dataset.idx)] = input.value.trim();
+    });
+    input.addEventListener('input', () => {
+      editingSteps[parseInt(input.dataset.idx)] = input.value;
+    });
+  });
+  container.querySelectorAll('[data-rm-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      editingSteps.splice(parseInt(btn.dataset.rmStep), 1);
+      renderStepEditList();
+    });
+  });
+}
+
+function renderIngrEditList() {
+  const container = document.getElementById('ingr-edit-list');
+  container.innerHTML = editingIngredients.map((ing, idx) => `
+    <div class="ingr-edit-row">
+      <input type="text" list="ingredient-options" class="ingr-name-input" data-idx="${idx}" value="${ing.name}" placeholder="食材名">
+      <input type="number" class="ingr-qty-input" data-idx="${idx}" value="${ing.qty}" min="0" step="any" placeholder="数量">
+      <button class="icon-btn is-danger" data-rm-idx="${idx}" type="button">×</button>
+    </div>
+  `).join('');
+  container.querySelectorAll('.ingr-name-input').forEach(input => {
+    input.addEventListener('change', () => {
+      editingIngredients[parseInt(input.dataset.idx)].name = input.value;
+    });
+  });
+  container.querySelectorAll('.ingr-qty-input').forEach(input => {
+    input.addEventListener('change', () => {
+      editingIngredients[parseInt(input.dataset.idx)].qty = parseFloat(input.value) || 0;
+    });
+  });
+  container.querySelectorAll('[data-rm-idx]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      editingIngredients.splice(parseInt(btn.dataset.rmIdx), 1);
+      renderIngrEditList();
+    });
+  });
+}
+
+function saveDishEdit() {
+  const name = document.getElementById('dish-name').value.trim();
+  if (!name) { showToast('料理名を入力してください'); return; }
+
+  const ingredients = editingIngredients.filter(i => i.name && i.qty > 0);
+  if (ingredients.length === 0) { showToast('食材を1つ以上追加してください'); return; }
+
+  const tags = [...document.querySelectorAll('.tag-check input:checked')].map(c => c.value);
+
+  const data = {
+    name,
+    category: document.getElementById('dish-category').value,
+    mainCategory: document.getElementById('dish-mainCat').value,
+    cookingTime: parseInt(document.getElementById('dish-time').value) || 20,
+    tags,
+    ingredients,
+    steps: editingSteps.map(s => s.trim()).filter(s => s),
+  };
+
+  if (editingDishId === null) {
+    // new
+    const newId = 100000 + State.customDishes.length + 1;
+    State.customDishes.push({ id: newId, ...data });
+    showToast(kenSay('dishAdded'));
+  } else if (editingDishId >= 100000) {
+    // custom dish edit
+    const idx = State.customDishes.findIndex(d => d.id === editingDishId);
+    if (idx >= 0) State.customDishes[idx] = { id: editingDishId, ...data };
+    showToast(kenSay('dishUpdated'));
+  } else {
+    // built-in: store as override
+    State.dishOverrides[editingDishId] = data;
+    showToast(kenSay('dishUpdated'));
+  }
+
+  persist();
+  document.getElementById('dishEditModal').classList.remove('is-open');
+  renderDishes();
+  if (State.plan) { renderCalendar(); renderShoppingList(); }
+}
+
+// ===========================================
+// Toast
+// ===========================================
+let toastTimeout;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('is-shown');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => el.classList.remove('is-shown'), 2400);
+}
+
+// ===========================================
+// Tabs
+// ===========================================
+function switchTab(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('is-active', t.dataset.tab === tabName));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('is-active', s.dataset.section === tabName));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===========================================
+// Init
+// ===========================================
+function init() {
+  // form values
+  document.getElementById('budget').value = State.budget;
+  document.getElementById('adult').value = State.adult;
+  document.getElementById('teen').value = State.teen;
+  document.getElementById('child').value = State.child;
+  document.getElementById('preschool').value = State.preschool;
+  document.getElementById('startDate').value = State.startDate;
+
+  ['budget', 'adult', 'teen', 'child', 'preschool'].forEach(id => {
+    document.getElementById(id).addEventListener('change', (e) => {
+      State[id] = parseFloat(e.target.value) || 0;
+      persist();
+      if (State.plan) { renderCalendar(); renderShoppingList(); }
+    });
+  });
+  document.getElementById('startDate').addEventListener('change', (e) => {
+    State.startDate = e.target.value;
+    persist();
+    if (State.plan) renderCalendar();
+  });
+
+  // auto-adjust toggle
+  const toggle = document.getElementById('autoAdjustToggle');
+  toggle.classList.toggle('is-on', State.autoAdjust);
+  toggle.addEventListener('click', () => {
+    State.autoAdjust = !State.autoAdjust;
+    toggle.classList.toggle('is-on', State.autoAdjust);
+    persist();
+    if (State.autoAdjust && State.plan) {
+      adjustToBudget(true);
+      renderCalendar();
+      renderShoppingList();
+    }
+  });
+
+  // topic
+  document.querySelectorAll('.topic-btn').forEach(btn => {
+    btn.classList.toggle('is-active', btn.dataset.topic === State.topic);
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      State.topic = btn.dataset.topic;
+      persist();
+    });
+  });
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+  });
+
+  // generate
+  document.getElementById('generateBtn').addEventListener('click', () => {
+    setKenBubbleByCategory('generating');
+    generatePlan();
+    renderCalendar();
+    renderShoppingList();
+    switchTab('calendar');
+    showToast(kenSay('generating'));
+  });
+  document.getElementById('regenBtn').addEventListener('click', () => {
+    setKenBubbleByCategory('regenerating');
+    generatePlan();
+    renderCalendar();
+    renderShoppingList();
+    showToast(kenSay('regenerating'));
+  });
+  document.getElementById('adjustBtn').addEventListener('click', () => {
+    adjustToBudget(true);
+    renderCalendar();
+    renderShoppingList();
+  });
+
+  // modal close
+  ['modal', 'swapModal', 'dishEditModal'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('click', (e) => {
+      if (e.target === el) el.classList.remove('is-open');
+    });
+  });
+  document.getElementById('modalClose').addEventListener('click', () => document.getElementById('modal').classList.remove('is-open'));
+  document.getElementById('swapClose').addEventListener('click', () => document.getElementById('swapModal').classList.remove('is-open'));
+  document.getElementById('dishEditClose').addEventListener('click', () => document.getElementById('dishEditModal').classList.remove('is-open'));
+  document.getElementById('dishEditCancel').addEventListener('click', () => document.getElementById('dishEditModal').classList.remove('is-open'));
+  document.getElementById('dishEditSave').addEventListener('click', saveDishEdit);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      ['modal', 'swapModal', 'dishEditModal'].forEach(id => document.getElementById(id).classList.remove('is-open'));
+    }
+  });
+
+  // add dish
+  document.getElementById('addDishBtn').addEventListener('click', () => openDishEditor(null));
+
+  // initial renders
+  renderIngrFilter();
+  renderIngredients();
+  renderDishFilter();
+  renderDishes();
+
+  // restore plan view if exists
+  if (State.plan) {
+    renderCalendar();
+    renderShoppingList();
+  }
+
+  // けんちゃんの吹き出しスタート
+  startKenBubbleRotation();
+}
+
+init();
+</script>
+</body>
+</html>
